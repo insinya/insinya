@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- Insinya students' page. Copyright (C) 2026 Ryan Greg. Free software under the GNU AGPL v3 or later. Source code: https://github.com/insinya/insinya --><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACG0lEQVRYhe2XS2sTURiGn+90TNowEwiaCNYLbpQqpRpwEYqQrRs3JUSJLu3GH+AfULxs/QelGMuIC8FNoJCNCy20seqiSkWK4KVqNdNaYy7HRdOkUpGZTJp0kXc1M2fme5/DvDPnfMJWJZOGNRjLaPRFEUaAGKDwpxrwGSgIOlt8/+Ue+Xxlc1A2D8zL6SHRtQfACZ+G/5fmFcKYM2kvNADq5k+AyI6aN7UCJJxJe0FIJg3rYPT5js98u144JU4b1qHoJbR3cyuoMffUCCj56/qSo9DaVYnhcFBnDDRpr+YA186sM7S3zOiBRp64OzvAjach1zU0klZAvBUAQSPNDDO9FODmM/fmdcUVsK8VgG2VYmWOhqteH4sZfr7zr+vCo8VA4zx1vMTtmZDbDAAoo1VzgDcrBndmBvyU8P2X862uA7T8Ch6/DVDynLk2AET6NUfCVWIhzWGryvdfisUffZ0DuD66xnC0wrHIxvQLy4YvAM8ZuDptMp4zWzb0DdBu9QB6AD2AXQFQ66J/TQHLXQT4aACzwDk3d5sBzcPzRfqN5pbn1tlVVsuK8ZzJu6LnNWHOQMsUol0B/CwLV3LWP8c+rHmPk2i5v9GYDEYLCCc9V/CneadEXJHPVxDG6u1SZyR8Q6kUtl1VAPVGMQG87ID9PKISzsTUa7Z2xwCkUn3hoM5o5AJwCtjfpvb8EzAnWrLF3zqLbTc2c38ACl2brZqZmHgAAAAASUVORK5CYII="><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 112 112%22%3E%3Crect width=%22112%22 height=%22112%22 rx=%2226%22 fill=%22%230D5C55%22/%3E%3Cg fill=%22%23F5C542%22 transform=%22translate(37.95 13.25) scale(0.95)%22%3E%3Cpath d=%22M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z%22/%3E%3Crect x=%2213.2%22 y=%224%22 width=%224%22 height=%2228%22 rx=%221%22/%3E%3Cpath d=%22M17.2 4 H34 L28 11 L34 18 H17.2 Z%22/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAAEkElEQVR4nO3cT4iUdRzH8eeZmZ1xZnyezfyTS+6MsB0UZTEkEIogD4kGgYe9xObB6Bh06hBdQ+giFoJehIq6BR3E6NAlQyIhW4KUSC+bq7FG0bPrTjvz/KaDFubuR8Z5fuNv9ve8X7dhHh6+z8N7Zp7f7sMTRtNTAbCagusBMLyIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QAONCLz2mSrVuoGQWCC4PxsaVvcnRhNrez80m+lT69UrOzKuTzGcfyFhWefbP/38tWdwcx86ektnex7nk2K712sZt/PkMjjz8pY/X9fEoUwKBe72Xe7sBwe+SKav+3PKfXnSNxqm/Dol9Hl34uuB7GJOOx453zt619HXE9hGXFY8MH31Q9/Wud6CvuII6uz1yrHvqu5nmIgiCOTmfnSG1+tNxYuZ4cRcfRvNilOn4uWLCyBhxRx9Mm/hetKPh/b4Hi5cF2JOPrRagc3Fv0/df4f4SBEle4nL/21uWZcDzJYxNGnRmQ+PphUvf7fFHH0b8+Wzon9SSF0PcfAEEcmL08sv/XMbddTDApxZPXm3qUju/52PcVAEIcF7z63+Py2dg8brjHEYcFIoXvmQLLjcd/+Vkocdqwvdz86lHi2uCUOa/xb3Hp0KBlcT4qpsbAkLYTB0d2tkz94cm8HcQRBEJyaqV6Y41Tcj58VSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBKY9xmO79t4umXt00bk0e4/j8avnel1f/LP54y/MnbfQnjKanXM/gwNa6qfzbw9xC2LZx67l/cnrL9c0cPHolO84RJOKARByQcnrNsdLWumlGpjGaXk8KF+Z8e4p5f3IXR7kYjNVNM06bcdqMTSNOt8dm4rG0PnL3McTvX6oSxx0+xzFaMc3YbI9NI06b8d0gxiPj8VO87PIqjp0b01d2tJqjphmnjchUS54+k/xR8SqOyU2d1ydbrqfwB6sVSMQBiTggeXXNcfZa+dsbG1Z9a9emzpkDySOfaG3zKo7FdrjYXn2dunEd35EPjVMGiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QDWnH5xYUPFqHfjcrfH/Rx+annP5s4DNnj7m/ovfxQffsC1x5849o21n6jJOHo3HqXjUfqADeKRXjtb6/hZgUQckIgDkj/XHJ/9XIl6vurM4tZSXj5RYTQ95XoGDKm8fAjQB+KARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKA9A8OLsObvURpTgAAAABJRU5ErkJggg==">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insinya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&text=nsinya&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#EEF5F2;--card:#FFFFFF;--ink:#12302C;--mute:#557570;--line:#DCE8E3;--rule:#B9CEC7;
+  --acc:#0D5C55;--acc-ink:#FFFFFF;--tint:#DDF0E8;--bad:#B42318;
+  --serif:'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --sans:'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0B1F1D;--card:#12302C;--ink:#E6F2EE;--mute:#9DB8B2;--line:#22433E;--rule:#33605A;
+  --acc:#5CC29C;--acc-ink:#04231F;--tint:#173B36;--bad:#F08A7E;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);
+  font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+main{max-width:460px;margin:0 auto;padding:24px 16px 48px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mast{border-bottom:3px double var(--rule);padding-bottom:12px;margin-bottom:18px}
+.inst{margin:0 0 3px;font:600 12.5px/1.2 var(--sans);letter-spacing:.07em;color:var(--acc)}
+h1{font:700 26px/1.1 var(--serif);margin:0}
+.mast .mute{margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px;margin-top:14px}
+label{display:block;font-weight:600;font-size:13.5px;margin:14px 0 5px}
+label:first-of-type{margin-top:0}
+input{width:100%;padding:11px 12px;border:1px solid var(--rule);border-radius:3px;background:var(--card);color:var(--ink);font:inherit}
+input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 2px var(--tint)}
+button{width:100%;margin-top:18px;padding:12px;border-radius:3px;border:1px solid var(--acc);
+  background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.mute{color:var(--mute);font-size:14px}
+.err{color:var(--bad);margin-top:14px;font-size:14px;border-left:3px solid var(--bad);padding-left:10px}
+.who{font-size:13px;color:var(--mute)}
+.name{font:700 27px/1.15 var(--serif);word-break:break-word;margin:2px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;margin:18px 0 4px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.stat{padding:14px 12px 13px;text-align:left;border-left:1px solid var(--line)}
+#tt{position:relative}#tt .stmp{position:absolute;top:12px;right:10px;width:30px;height:30px;color:#A97C12}
+@media (prefers-color-scheme:dark){#tt .stmp{color:#F5C542}}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font:600 36px/1 var(--serif)}
+.stat .mute{display:block;margin-top:6px;font-size:13px}
+.stat .sm{margin-top:2px;font-size:12px;line-height:1.3}
+.cirow{background:var(--soft,#eef5f2);border-radius:8px;padding:6px 8px;margin:4px 0}
+[hidden]{display:none!important}
+.sub{font:600 15px/1.3 var(--serif);margin-top:20px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+details.per{border:1px solid var(--line);border-radius:3px;margin-top:9px;padding:11px 13px;background:var(--bg)}
+details.per summary{cursor:pointer;font-weight:600;font-size:15px}
+details.per[open] summary{margin-bottom:4px}
+.chip{margin-left:8px;color:var(--mute);font-weight:400;font-size:13.5px}
+.crow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 10px;
+  padding:8px 0;font-size:14px;border-top:1px solid var(--line)}
+.crow b{font-weight:600}
+.crow .items{flex-basis:100%;margin-top:2px}
+.chip{margin-left:0}
+details.per summary .chip{margin-left:8px}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.chip2{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:2px 8px;font-size:13px}
+.ahd{margin:12px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
+.awb{margin:16px 0 0;padding:12px 14px;border-radius:12px;border:1px solid #E8B4AE;border-left:5px solid #C2410C;background:#FFF4EE;color:#4A1D0A}
+.awb.hi{border-left-color:#B42318;background:#FDECEA;color:#4A0D07}
+.awb b{display:block;font-size:15px;margin-bottom:4px}
+.awb p{margin:4px 0 0;font-size:14px;line-height:1.45} .awb p.mute{color:inherit;opacity:.8;font-size:13px}
+@media (prefers-color-scheme:dark){.awb{background:#3A1C10;border-color:#7A3A22;color:#FBE3D6}.awb.hi{background:#3F1412;color:#FBD9D5}}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{padding:14px 8px 13px 10px;min-width:0}
+.stat b{font-size:clamp(24px,8vw,36px);white-space:nowrap}
+.ast{font-weight:600}.ast.aa{color:var(--bad)}.ast.al{color:#9A6412}.ast.ax{color:var(--mute)}.ast.ap{color:var(--acc)}
+@media (prefers-color-scheme:dark){.ast.al{color:#E9B949}}
+/* Design G */
+main{padding-top:0}
+.mast{position:relative;overflow:hidden;background:#0D5C55;color:#fff;margin:0 -16px 18px;padding:22px 20px 0;border:0;border-radius:0 0 24px 24px}
+.mast .brand{display:flex;align-items:center;gap:10px}
+.mast h1{font:600 24px/1.1 var(--sans);color:#fff;margin:0}
+.mast .inst{margin:10px 0 0;font:500 13px/1.3 var(--sans);letter-spacing:0;color:rgba(255,255,255,.85)}
+.mast .mute{color:rgba(255,255,255,.75);margin:2px 0 0;font-size:13px;position:relative;z-index:1}
+.mast .sun{position:absolute;right:40px;bottom:22px;width:24px;height:24px;border-radius:50%;background:#F5C542}
+.mast .hills{display:block;width:calc(100% + 40px);height:46px;margin:6px -20px 0}
+@media (prefers-color-scheme:dark){.mast{background:#0F4A44}}
+@media (min-width:500px){.mast{margin:16px 0 18px;border-radius:24px}}
+.card{border-radius:16px;box-shadow:0 2px 0 var(--line)}
+input{border-radius:12px}
+button{border-radius:12px}
+.grid{border-top:1px solid var(--ink)}
+.stat b{font-weight:800;letter-spacing:-.02em;color:var(--acc)}
+.name{font-weight:700}
+.sub{font-weight:600}
+details.per{border-radius:12px}
+.chip2{border-radius:999px}
+.err{border-radius:0 8px 8px 0}
+.wm{font-family:'Lora','Noto Serif',Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:0}.wm{letter-spacing:-.015em;white-space:nowrap}.wm .wi{display:inline-block;height:.86em;width:.34em;vertical-align:baseline;margin-right:.02em;fill:#F5C542}.wm.lt{color:var(--ink)}.wm.lt .wi{fill:#A97C12}.wtag{display:block;font:500 11.5px/1.35 var(--sans);letter-spacing:0;opacity:.85;margin-top:3px}.mast h1.wm{font-family:'Lora','Noto Serif',Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:0}
+</style>
+</head><body>
+<main>
+<header class="mast">
+<div class="brand"><h1 class="wm"><span role="img" aria-label="Insinya"><svg class="wi" viewBox="0 0 34 86" aria-hidden="true"><path d="M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z"/><rect x="13.2" y="4" width="4" height="28" rx="1"/><path d="M17.2 4 H34 L28 11 L34 18 H17.2 Z"/></svg>nsinya</span></h1></div>
+<p class="inst"></p>
+<p class="mute" id="upd"></p>
+<div class="sun"></div><svg class="hills" viewBox="0 0 460 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C25 18 70 18 100 52Z" fill="#2E8A6E"/><path d="M70 52 C100 10 150 10 185 52Z" fill="#3C9C7C"/><path d="M165 52 C190 24 225 24 250 52Z" fill="#2E8A6E"/><path d="M225 52 C260 6 310 6 345 52Z" fill="#4BAE8A"/><path d="M325 52 C350 22 385 22 405 52Z" fill="#3C9C7C"/><path d="M385 52 C410 14 445 14 470 52Z" fill="#2E8A6E"/></svg>
+</header>
+<form id="f" class="card" autocomplete="off">
+<p class="mute" style="margin:0 0 14px">Enter your student ID, the code your instructor gave you, and your name.</p>
+<label for="sid">Student ID</label><input id="sid" required autocapitalize="characters">
+<label for="cd">Code</label><input id="cd" required autocapitalize="characters" autocomplete="off">
+<label for="nmi">Name</label><input id="nmi" required autocapitalize="words" autocomplete="off" placeholder="First name, last name or full name">
+<button id="go" type="submit" disabled>Loading…</button>
+<div class="err" id="err" role="alert" hidden></div>
+</form>
+<div class="card" id="res" hidden>
+<div class="who">Record of</div><div class="name" id="nm"></div>
+<div id="aw"></div><div id="mw"></div>
+<div class="grid"><div class="stat" id="tt"><svg class="stmp" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="140" fill="none" stroke="currentColor" stroke-width="14"/><circle cx="150" cy="150" r="110" fill="none" stroke="currentColor" stroke-width="7"/><g fill="currentColor" transform="translate(113 62) scale(1.95)"><path d="M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z"/><rect x="13.2" y="4" width="4" height="28" rx="1"/><path d="M17.2 4 H34 L28 11 L34 18 H17.2 Z"/></g></svg><b id="t"></b><span class="mute">Stamp points</span><span class="mute sm">not part of your grade</span></div><div class="stat" id="pt" hidden><b id="pc"></b><span class="mute" id="pl">Class participation</span><span class="mute sm" id="pci" hidden></span></div><div class="stat" id="atl" hidden><b id="ac"></b><span class="mute">Attendance</span><span class="mute sm" id="aci" hidden></span></div></div>
+<div id="hs"></div>
+<div id="ps"></div>
+<div id="as"></div>
+<div id="sc"></div>
+<p class="mute" id="up"></p>
+<button id="back" type="button">Look up another</button>
+</div>
+</main>
+<script>
+(function(){
+var enc=new TextEncoder(), data=null;
+/*CLASS-STATUS-SHARED-LOOKUP v1*/var PUB=(function(){var m=/[?&#]t=([a-z0-9-]{4,40})~([A-Za-z0-9_-]{20,80})/.exec(location.search+location.hash);return m?{projectId:m[1],apiKey:m[2]}:null;})();window.__nolink=!PUB;
+function getJ(doc,file){if(window.__nolink)return Promise.reject(new Error('nolink'));
+  if(!PUB)return fetch(file,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});
+  return fetch('https://firestore.googleapis.com/v1/projects/'+PUB.projectId+'/databases/(default)/documents/pub/'+doc+'?key='+encodeURIComponent(PUB.apiKey),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('http');return r.json();})
+    .then(function(d){return JSON.parse(d.fields.j.stringValue);});
+}
+function $(i){return document.getElementById(i);}
+function norm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(v){return ('0'+v.toString(16)).slice(-2);}).join('');}
+function unb64(x){var r=atob(x),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
+function fail(m){var e=$('err');e.textContent=m;e.hidden=false;}
+function idle(){$('go').disabled=!data;$('go').textContent='Show my record';}
+/* From version 3 the slow step uses only the ID and the code; the name is mixed in afterwards.
+   Older published data (version 1 and 2) still works, so a half-finished upload never locks anyone out. */
+function derive(id,cd,nn,v,it,salt){
+  var pwd=(v>=3)?(id+'|'+cd):(id+'|'+cd+'|'+nn);
+  return crypto.subtle.importKey('raw',enc.encode(pwd),'PBKDF2',false,['deriveBits']).then(function(k){
+    return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:it,hash:'SHA-256'},k,v>=3?256:384);
+  }).then(function(bits){
+    if(v<3)return bits;
+    return crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveBits']).then(function(k2){
+      return crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:enc.encode(salt),info:enc.encode('name|'+nn)},k2,384);
+    });
+  });
+}
+getJ('manifest','student-data.json')
+.then(function(d){data=d;idle();if(d.sch){var iq=document.querySelectorAll('.inst');for(var ii=0;ii<iq.length;ii++)iq[ii].textContent=d.sch;}if(Number(d.n)===0){data=null;$('go').disabled=true;$('go').textContent='Not available yet';fail('Your instructor has not published this semester\'s records yet. Check again later.');}var ue=$('upd'); if(ue&&d.at){var du=new Date(d.at); ue.textContent='Last updated '+hDay(du.getFullYear()*10000+(du.getMonth()+1)*100+du.getDate())+', '+du.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}})
+.catch(function(){$('go').textContent='Unavailable';fail(window.__nolink?'This link is not complete. Ask your teacher for the full lookup link.':'Could not load the points data. Please try again later.');});
+var PN={p:'Prelim',m:'Midterm',s:'Semi-final',f:'Final'}, CN=[['q','Quizzes','Q'],['a','Activities','A'],['o','Class participation','O'],['j','Projects','P']];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function of(a,b){return b!=null?a+' / '+b:String(a);}
+var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function hDay(n){if(!n)return 'No date'; var y=Math.floor(n/10000),m=Math.floor(n/100)%100,d=n%100, dt=new Date(y,m-1,d); return WDN[dt.getDay()]+' '+d+' '+MON[m-1]+' '+y;}
+function rr(x){return Math.round(x*100)/100;}
+/* totals brought in from a class record: [got, out of, replaces the app's own days] per term */
+function ciTot(c,skip){var g=0,m=0; Object.keys(c||{}).forEach(function(t){if(skip&&skip(t))return; g+=c[t][0]; m+=c[t][1];}); return [rr(g),rr(m)];}
+var TKL=['p','m','s','f'];
+function tmOf(n,ts){var k=0; if(ts)for(var i=1;i<4;i++){if(ts[i]&&n>=ts[i])k=i;} return TKL[k];}
+/* the term groups of a list, newest first, with any term that has only a class record total */
+function tmGroupsCi(rows,ts,c){
+  var g=tmGroups(rows,ts); if(!ts||!c)return g.map(function(x){return [x[0],x[1],x[0]?TKL[TMN.indexOf(x[0])]:null];});
+  var out=TKL.map(function(t,i){var f=g.filter(function(x){return x[0]===TMN[i];})[0]; return [TMN[i],f?f[1]:[],t];}).filter(function(x){return x[1].length||(c&&c[x[2]]);});
+  return out.reverse();
+}
+function renderHist(h,bo){
+  var box=$('hs'); box.textContent=''; h=h||[];
+  var st=h.filter(function(e){return e[1]>0;}), us=h.filter(function(e){return e[1]<0;});
+  if(!st.length&&!us.length&&!bo)return;
+  var d=el('details','per'), sm=el('summary',null,'Stamps'), cnt={}, bits=[];
+  st.forEach(function(e){var k=e[1]; cnt[k]=(cnt[k]||0)+1;});
+  Object.keys(cnt).sort(function(a,b){return b-a;}).forEach(function(k){bits.push(cnt[k]+' \u00d7 '+k+' pt'+(Number(k)===1?'':'s'));});
+  if(bits.length)sm.appendChild(el('span','chip',bits.join(' \u00b7 ')));
+  d.appendChild(sm);
+  h.forEach(function(e){
+    var row=el('div','crow'), v=e[1];
+    row.appendChild(el('b',null,v>0?('Stamp +'+v):'Points used \u2212'+(-v)+(e[2]?' \u00b7 reward (grade unchanged)':'')));
+    row.appendChild(el('span','mute',hDay(e[0])));
+    d.appendChild(row);
+  });
+  if(bo){var rb=el('div','crow'); rb.appendChild(el('b',null,'Bonus '+(bo>0?'+':'')+bo)); rb.appendChild(el('span','mute','added by your instructor')); d.appendChild(rb);}
+  box.appendChild(d);
+}
+function renderMw(list){
+  var box=$('mw'); if(!box)return; box.textContent=''; if(!list||!list.length)return;
+  var d=el('div','awb'); d.appendChild(el('b',null,'Missing work ('+list.length+')'));
+  d.appendChild(el('p',null,list.map(function(m){return m[1]+' ('+m[0]+')';}).join(', ')));
+  d.appendChild(el('p','mute','Talk to your instructor about these as soon as you can.'));
+  box.appendChild(d);
+}
+function renderAw(list){
+  var box=$('aw'); if(!box)return; box.textContent='';
+  (list||[]).forEach(function(w){
+    var d=el('div','awb'+(w.k==='g'?'':' hi')); d.setAttribute('role','alert');
+    d.appendChild(el('b',null,w.k==='g'?'Attendance warning':'Serious attendance warning'));
+    d.appendChild(el('p',null,w.t));
+    if(w.dd&&w.dd.length)d.appendChild(el('p','mute','Absent on: '+w.dd.map(hDay).join('; ')));
+    box.appendChild(d);
+  });
+}
+var TMN=['Prelim','Midterm','Semi-final','Final'];
+function tmGroups(rows,ts){
+  if(!ts)return [[null,rows]];
+  var g=[]; rows.forEach(function(r){var k=0,i; for(i=1;i<4;i++){if(ts[i]&&r[0]>=ts[i])k=i;} var last=g[g.length-1]; if(!last||last[0]!==TMN[k]){last=[TMN[k],[]];g.push(last);} last[1].push(r);});
+  return g;
+}
+function hDayS(n){return hDay(n);}
+function ciRow(d,x,what,term){var row=el('div','crow cirow'); row.appendChild(el('span',null,'From the class record'+(term?' ('+term+')':''))); row.appendChild(el('span','mute',x[0]+' of '+x[1]+(what?' '+what:'')+(x[2]?' \u00b7 used instead of the days below':''))); d.appendChild(row);}
+function renderAtt(a,ts,ci){
+  var box=$('as'), tile=$('atl'); if(!box)return; box.textContent=''; if(tile)tile.hidden=true; $('aci').hidden=true;
+  var C=ci&&ci.at&&Object.keys(ci.at).length?ci.at:null;
+  if((!a||!a.d)&&!C)return; a=a||{d:0};
+  var NM={p:'Present',l:'Late',x:'Excused',a:'Absent','-':'Not marked'}, rows=[];
+  if(a.dd&&a.k)rows=a.dd.map(function(x,i){return [x,a.k.charAt(i)||'-'];}).sort(function(x,y){return y[0]-x[0];});
+  /* a term whose class record total replaces the app's days: those days do not count */
+  var live=rows.filter(function(r){var t=tmOf(r[0],ts); return !(C&&C[t]&&C[t][2]);});
+  var att=live.filter(function(r){return r[1]==='p'||r[1]==='l';}).length, nd=live.length, ct=C?ciTot(C):null;
+  if(tile){tile.hidden=false;
+    if(nd){$('ac').textContent=att+' / '+nd; if(ct){$('aci').textContent='+ '+ct[0]+' / '+ct[1]+' class record'; $('aci').hidden=false;}}
+    else {$('ac').textContent=ct[0]+' / '+ct[1]; $('aci').textContent='class record'; $('aci').hidden=false;}}
+  var d=el('details','per'), sm=el('summary',null,'Attendance');
+  sm.appendChild(el('span','chip',(nd?att+' of '+nd+' day'+(nd===1?'':'s'):'')+(ct?(nd?' + ':'')+ct[0]+' of '+ct[1]+' from the class record':'')));
+  d.appendChild(sm);
+  tmGroupsCi(rows,ts,C).forEach(function(g){
+    var c={a:0,l:0,x:0}; g[1].forEach(function(r){if(c[r[1]]!==undefined)c[r[1]]++;});
+    var line=[g[0]].concat(c.a?[c.a+' absent']:[],c.l?[c.l+' late']:[],c.x?[c.x+' excused']:[]).filter(Boolean);
+    if(line.length)d.appendChild(el('div','ahd',line.join(' \u00b7 ')));
+    if(C&&g[2]&&C[g[2]])ciRow(d,C[g[2]],'days');
+    g[1].forEach(function(r){var row=el('div','crow'); row.appendChild(el('span',null,hDayS(r[0]))); row.appendChild(el('span','ast a'+(r[1]==='-'?'n':r[1]),NM[r[1]]||r[1])); d.appendChild(row);});
+  });
+  if(C&&!ts){var first=d.querySelector('summary'); var tmp=el('div'); ciRow(tmp,ct,'days'); first.parentNode.insertBefore(tmp.firstChild,first.nextSibling);}
+  box.appendChild(d);
+}
+function renderPart(pd,pb,ts,ci,ps){
+  var box=$('ps'), tile=$('pt'); box.textContent=''; tile.hidden=true; $('pci').hidden=true;
+  var C=ci&&ci.o&&Object.keys(ci.o).length?ci.o:null;
+  if((!pd||!pd.length||!pb)&&!C)return;
+  var rows=(pd||[]).map(function(d,i){return [d,(pb||'').charAt(i)==='1'];}).sort(function(a,b){return b[0]-a[0];});
+  var live=rows.filter(function(r){var t=tmOf(r[0],ts); return !(C&&C[t]&&C[t][2]);});
+  var got=live.filter(function(r){return r[1];}).length, nd=live.length, ct=C?ciTot(C):null, roll=ps==='t';
+  var YES=roll?'Took part':'Active', NO=roll?'\u2013':'Inactive';
+  $('pl').textContent='Class participation'; tile.hidden=false;
+  if(nd){$('pc').textContent=got+' / '+nd; if(ct){$('pci').textContent='+ '+ct[0]+' / '+ct[1]+' class record'; $('pci').hidden=false;}}
+  else {$('pc').textContent=ct[0]+' / '+ct[1]; $('pci').textContent='class record'; $('pci').hidden=false;}
+  var d=el('details','per'), sm=el('summary',null,'Class participation');
+  sm.appendChild(el('span','chip',(nd?got+' of '+nd+' day'+(nd===1?'':'s'):'')+(ct?(nd?' + ':'')+ct[0]+' of '+ct[1]+' from the class record':'')));
+  d.appendChild(sm);
+  if(roll)d.appendChild(el('p','mute','From the \u2713 your instructor gives in roll call.'));
+  if(C&&!ts)ciRow(d,ct,'');
+  tmGroupsCi(rows,ts,C).forEach(function(g){
+    var n=g[1].filter(function(r){return !r[1];}).length, line=[g[0]].concat(n?[n+(roll?' without \u2713':' inactive')]:[]).filter(Boolean);
+    if(line.length)d.appendChild(el('div','ahd',line.join(' \u00b7 ')));
+    if(C&&ts&&g[2]&&C[g[2]])ciRow(d,C[g[2]],'');
+    g[1].forEach(function(r){var row=el('div','crow'); row.appendChild(el('span',null,hDayS(r[0]))); row.appendChild(el('span','ast '+(r[1]?'ap':'aa'),r[1]?YES:NO)); d.appendChild(row);});
+  });
+  box.appendChild(d);
+}
+function renderSc(list){
+  var box=$('sc'); box.textContent='';
+  (list||[]).forEach(function(sub){
+    var keys=['p','m','s','f'].filter(function(k){return sub.p&&sub.p[k];});
+    if(!keys.length&&sub.fr==null)return;
+    box.appendChild(el('div','sub',(sub.c||'Subject')+(sub.d?' \u00b7 '+sub.d:'')));
+    keys.forEach(function(k){
+      var p=sub.p[k], d=el('details','per'), sm=el('summary',null,PN[k]), bits=[];
+      if(p.g!=null)bits.push('Score '+p.g); if(p.r!=null)bits.push('Grade '+p.r); else if(p.g!=null&&/so far/.test(p.g))bits.push('no grade until the term is complete');
+      if(bits.length)sm.appendChild(el('span','chip',bits.join(' \u00b7 ')));
+      d.appendChild(sm);
+      CN.forEach(function(c){
+        var x=p[c[0]]; if(!x)return;
+        var row=el('div','crow'); row.appendChild(el('b',null,c[1]));
+        if(x.t!=null)row.appendChild(el('span','mute','Total '+of(x.t,x.tm)));
+        var it=el('div','items'); x.i.forEach(function(q){it.appendChild(el('span','chip2',c[2]+q[0]+': '+q[1]+(q[2]!=null?'/'+q[2]:(x.m!=null?'/'+x.m:''))));});
+        row.appendChild(it); d.appendChild(row);
+      });
+      if(p.at){var ra=el('div','crow'), atx; ra.appendChild(el('b',null,'Attendance'));
+        if(p.at.ci){var cs=rr(p.at.s-p.at.ci[0]), cm=rr(p.at.m-p.at.ci[1]); atx=p.at.ci[0]+' of '+p.at.ci[1]+' (class record)'+(cm>0?' + '+cs+' of '+cm+' days':'');}
+        else atx=p.at.s+(p.at.m!=null?' of '+p.at.m+' days':'');
+        ra.appendChild(el('span','mute',atx)); d.appendChild(ra);}
+      if(p.e){var re=el('div','crow'); re.appendChild(el('b',null,'Major exam')); re.appendChild(el('span','mute',of(p.e.s,p.e.m)+(p.e.b?' (includes +'+p.e.b+' from stamp points)':''))); d.appendChild(re);}
+      box.appendChild(d);
+    });
+    if(sub.fr!=null){var rf=el('div','crow'); rf.appendChild(el('b',null,'Final rating')); rf.appendChild(el('span','mute',String(Math.round(sub.fr*100)/100))); box.appendChild(rf);}
+  });
+  if((list||[]).length)box.appendChild(el('p','mute','Grades use the 1.00-5.00 scale where 1.00 is the highest.'));
+}
+$('f').onsubmit=function(ev){
+  ev.preventDefault(); if(!data)return;
+  var id=norm($('sid').value), cd=norm($('cd').value), nn=norm($('nmi').value); $('err').hidden=true;
+  if(!id||!cd||!nn){fail('Enter your student ID, code and name.');return;}
+  $('go').disabled=true; $('go').textContent='Checking… this takes a moment';
+  var sh, v=Number(data.v)||1;
+  (v>=2&&data.n>1?crypto.subtle.digest('SHA-256',enc.encode('shard|'+id)).then(function(h){return new Uint8Array(h)[0]%data.n;}):Promise.resolve(0)).then(function(si){
+    return getJ('d'+si,'data-'+si+'.json');
+  }).then(function(s){
+    sh=s; return derive(id,cd,nn,v,data.it,data.salt);
+  }).then(function(bits){
+    var rec=sh.r[hex(bits.slice(0,16))]; if(!rec)throw new Error('nf');
+    var raw=unb64(rec);
+    return crypto.subtle.importKey('raw',bits.slice(16),'AES-GCM',false,['decrypt']).then(function(k){
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));
+    });
+  }).then(function(pt){
+    var u=new Uint8Array(pt), bk=sh.b[hex(u.slice(0,16))]; if(!bk)throw new Error('nf');
+    var raw2=unb64(bk);
+    return crypto.subtle.importKey('raw',u.slice(16),'AES-GCM',false,['decrypt']).then(function(k){
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:raw2.slice(0,12)},k,raw2.slice(12));
+    });
+  }).then(function(pt){
+    var r=JSON.parse(new TextDecoder().decode(pt));
+    renderHist(r.h,r.bo); renderPart(r.pd,r.pb,r.ts,r.po?null:r.ci,r.ps); if(r.po){$('pc').textContent=r.po[0]+' / '+r.po[1]; $('pl').textContent='Class participation'; $('pci').textContent='your instructor\u2019s score'; $('pci').hidden=false; $('pt').hidden=false;} renderAtt(r.at,r.ts,r.ci); renderAw(r.aw); renderMw(r.mw); renderSc(r.sc); $('nm').textContent=r.name; $('t').textContent=r.t==null?'':r.t;
+    $('tt').hidden=r.t==null||(Number(r.t)===0&&!(r.h&&r.h.length)&&!r.bo);
+    $('up').textContent='';
+    $('f').hidden=true; $('res').hidden=false;
+  }).catch(function(e){fail(e&&e.message==='http'?'Could not load the records. Please try again later.':'Student ID, code or name not recognized. Check them and try again. If you lost your code, ask your instructor.');}).then(idle);
+};
+$('back').onclick=function(){$('sid').value='';$('cd').value='';$('nmi').value='';$('res').hidden=true;$('f').hidden=false;};
+})();
+</script>
+</body>
+</html>
