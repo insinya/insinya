@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+.lighthouseci/
+firebase-debug.log
+firestore-debug.log
+# Never commit real class data
+student-codes*.csv
+*backup*.json
+*backup*.zip
