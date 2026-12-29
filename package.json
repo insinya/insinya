@@ -6,7 +6,7 @@
   "scripts": {
     "test:guard": "node tests/guard.js",
     "test:browsers": "playwright test",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-insinya \"node --test tests/rules/rules.test.js\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-insinya \"node --test tests/rules/rules.test.js tests/rules/twodevices.test.js\"",
     "test": "npm run test:guard && npm run test:browsers && npm run test:rules"
   },
   "devDependencies": {
