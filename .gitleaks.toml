@@ -1,0 +1,10 @@
+# Leak scanner settings (https://github.com/gitleaks/gitleaks), used by .github/workflows/checks.yml
+title = "Insinya"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Firebase web API keys are public by design: they only name the project. The security comes from the Firestore rules, which tests/rules checks. The fictional test data is checked by tests/guard.js instead."
+regexes = ['''AIzaSyDgGSb6jUgfq-x8hZHnZaTyV43q5KQkEw8''']
+paths = ['''^tests/fixtures/''']
