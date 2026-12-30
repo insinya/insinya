@@ -1401,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-30 v93', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-30 v94', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -7756,8 +7756,23 @@ function viewHome(){
   return '<div class="hcols"><div class="hcl">'+cpAskCard()+hmToday()+hmAttention()+'</div><div class="hcr">'+hmBoard()+'</div></div>';
 }
 
+/* v94: a redraw asked for while a finger or mouse button is down would replace the very button being pressed, and the
+   browser would then drop the tap. Such a redraw waits until the tap is over (released, and its click handled). */
+var PRESS={on:0,wait:false,t:null};
+/* on release the press is over at once (so the click's own redraw is immediate); a redraw that waited runs just after
+   the click, unless the click has redrawn already */
+function pressEnd(){if(!PRESS.on)return; PRESS.on=0; clearTimeout(PRESS.t); if(PRESS.wait)setTimeout(function(){if(PRESS.wait){PRESS.wait=false; render();}},0);}
+document.addEventListener('mousedown',function(e){PRESS.on=1; clearTimeout(PRESS.t); PRESS.t=setTimeout(pressEnd,1500);
+  /* a tap on a button, tab or link first leaves the box being typed in, as Chrome does by itself (Safari and iPhones
+     keep the box focused), so the typed number is saved and the screen can change */
+  var a=document.activeElement, t=e.target;
+  if(a&&a!==document.body&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&t&&t.closest&&!a.contains(t)&&t.closest('button,[data-tab],a,summary,label,[role="button"]'))try{a.blur();}catch(x){}
+},true);
+document.addEventListener('mouseup',pressEnd,true);
 function render(){
   var app=$('#app'); if(!app||bkRun||authScreen||SC.open)return;
+  if(PRESS.on){PRESS.wait=true; return;}
+  PRESS.wait=false;
   /* while a score or number is being typed, a full redraw would move the cursor and save half a number:
      new data only updates the numbers in place, and the redraw waits until the box is left */
   var a0=document.activeElement;
