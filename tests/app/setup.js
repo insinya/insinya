@@ -32,6 +32,14 @@ async function main() {
   const conn = { fb: { apiKey: 'test-key', projectId: 'test-class', authDomain: 'test-class.example.com', appId: '1:0:web:0' }, pub: { apiKey: 'test-pub-key', projectId: 'test-lookup', authDomain: 'test-lookup.example.com', appId: '1:0:web:1' }, email: 'teacher@example.com', school: 'Sample School', name: 'Test Teacher' };
   copy = copy.replace('<head>', '<head><script>try{if(!localStorage.getItem("cs_conn"))localStorage.setItem("cs_conn",' + JSON.stringify(JSON.stringify(conn)) + ');}catch(e){}</script>');
   fs.writeFileSync(path.join(W, 'preview.html'), copy);
+  // 1b a second copy for the real-Firestore tests: the real app, unchanged, pointed at Google's Firestore and Auth
+  //    emulators on this computer (127.0.0.1:8080 and :9099), signed in as teacher@example.com without a Google window
+  const E2E = path.join(W, 'e2e'); fs.mkdirSync(E2E, { recursive: true });
+  const SDK = '<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>';
+  if (app.indexOf(SDK) < 0) throw new Error('admin.html: the Firestore script tag changed; update tests/app/setup.js');
+  const e2e = app.replace(SDK, SDK + '<script>' + fs.readFileSync(path.join(__dirname, 'e2e-connect.js'), 'utf8') + '</script>');
+  fs.writeFileSync(path.join(E2E, 'admin.html'), e2e);
+  for (const f of ['sw.js', 'index.html', 'version.txt']) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(E2E, f));
   // 2 the libraries, exactly the versions admin.html loads (from cdnjs), or from a folder given in INSINYA_VENDOR
   for (const [rel, rx] of Object.entries(LIBS)) {
     const dst = path.join(W, 'node_modules', rel); fs.mkdirSync(path.dirname(dst), { recursive: true });

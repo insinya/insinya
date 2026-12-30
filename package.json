@@ -10,7 +10,11 @@
     "test": "npm run test:guard && npm run test:app:quick && npm run test:browsers && npm run test:rules",
     "test:app:quick": "node tests/app/run.js quick",
     "test:app:full": "node tests/app/run.js full",
-    "test:app:stress": "node tests/app/run.js stress"
+    "test:app:stress": "node tests/app/run.js stress",
+    "test:app:firestore": "node tests/app/setup.js && firebase emulators:exec --only firestore,auth --project demo-insinya \"node tests/app/suites/firestore-e2e.js\"",
+    "test:app:speed": "node tests/app/run.js speed",
+    "test:app:safari": "BROWSER=webkit node tests/app/run.js browsers",
+    "test:app:firefox": "BROWSER=firefox node tests/app/run.js browsers"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",

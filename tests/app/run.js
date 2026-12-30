@@ -1,4 +1,4 @@
-// Runs the app tests.  node tests/app/run.js quick|full|stress [--shard 2/4] [--only name,name]
+// Runs the app tests.  node tests/app/run.js quick|full|stress|speed|browsers [--shard 2/4] [--only name,name]
 // A test FAILS if it reports a failure, stops early (crash, time limit), runs fewer checks than its minimum, or lacks
 // the line it must print. A test that fails while others run beside it gets one more run alone; passing then is
 // reported as a note.  Results: the console, tests/app/.work/results/, and the GitHub job summary.
@@ -14,7 +14,7 @@ fs.mkdirSync(RES, { recursive: true });
 const hasTpl = fs.existsSync(path.join(W, 'tpl_blank.xlsx'));
 const hasSoffice = spawnSync('sh', ['-c', 'command -v soffice'], { encoding: 'utf8' }).status === 0;
 let list = JSON.parse(fs.readFileSync(path.join(__dirname, 'suites.json'), 'utf8'))
-  .filter(s => only ? only.includes(s.name) : (tier === 'all' || s.tier === tier));
+  .filter(s => only ? only.includes(s.name) : (tier === 'all' || s.tier === tier || (tier === 'browsers' && s.browsers)));
 list = list.filter((s, i) => i % shard[1] === shard[0] - 1);
 
 function runOne(s) {
@@ -22,6 +22,8 @@ function runOne(s) {
     if (s.needs === 'template' && !hasTpl) return done({ s, state: 'skip', why: 'needs the class record template (tests/fixtures/private/class-record.xlsx)', out: '' });
     const env = Object.assign({}, process.env);
     (s.env || '').split(' ').filter(Boolean).forEach(kv => { const i = kv.indexOf('='); env[kv.slice(0, i)] = kv.slice(i + 1); });
+    // BROWSER=webkit (Safari's engine) or firefox: the same tests on that engine (see engine.js)
+    if (env.BROWSER && env.BROWSER !== 'chromium') env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' --require ' + JSON.stringify(path.join(__dirname, 'engine.js'))).trim();
     const t0 = Date.now(), p = spawn(process.execPath, [path.join(__dirname, 'suites', s.file)].concat(s.args || []), { cwd: ROOT, env });
     let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
     const timer = setTimeout(() => { out += '\nTIME LIMIT (' + s.timeout + ' s) reached'; p.kill('SIGKILL'); }, (s.timeout || 400) * 1000);
@@ -36,14 +38,14 @@ function runOne(s) {
       else if (pass < (s.min || 0)) why = 'only ' + pass + ' of ' + s.min + ' checks ran';
       else if (s.must && lines.filter(l => new RegExp(s.must).test(l)).length < (s.mustCount || 1)) why = 'missing "' + s.must + '"';
       else if (!pass && !s.must) why = 'no checks ran';
-      fs.writeFileSync(path.join(RES, s.name + '.txt'), out);
+      fs.writeFileSync(path.join(RES, s.name + (process.env.BROWSER ? '-' + process.env.BROWSER : '') + '.txt'), out);
       done({ s, state: why ? 'fail' : 'ok', why, pass, secs: Math.round((Date.now() - t0) / 1000), out });
     });
   });
 }
 
 (async () => {
-  console.log(`Insinya app tests: ${tier}${shard[1] > 1 ? ' (part ' + shard.join(' of ') + ')' : ''}, ${list.length} suites, ${JOBS} at a time` + (hasTpl ? '' : '; class record template not present') + (hasSoffice ? '' : '; LibreOffice not installed'));
+  console.log(`Insinya app tests: ${tier}${process.env.BROWSER ? ' on ' + process.env.BROWSER : ''}${shard[1] > 1 ? ' (part ' + shard.join(' of ') + ')' : ''}, ${list.length} suites, ${JOBS} at a time` + (hasTpl ? '' : '; class record template not present') + (hasSoffice ? '' : '; LibreOffice not installed'));
   const results = [], queue = list.slice();
   await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) { const s = queue.shift(); const r = await runOne(s); results.push(r);
     console.log((r.state === 'ok' ? 'OK   ' : r.state === 'skip' ? 'SKIP ' : 'FAIL ') + s.name + (r.state === 'ok' ? ' (' + (r.pass ? r.pass + ' checks' : 'result line found') + ', ' + r.secs + ' s)' : ': ' + r.why)); } }));
@@ -57,7 +59,7 @@ function runOne(s) {
   const summary = `${bad.length ? bad.length + ' of ' + results.length + ' FAILED' : 'All ' + ok.length + ' passed'}` + (skip.length ? `, ${skip.length} skipped (need the class record template)` : '') + `, ${ok.reduce((a, r) => a + r.pass, 0)} checks`;
   console.log('-----\n' + summary); ok.filter(r => r.note).forEach(r => console.log('NOTE ' + r.s.name + ': ' + r.note));
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const md = ['### App tests: ' + tier + (shard[1] > 1 ? ' (part ' + shard.join(' of ') + ')' : ''), '', '**' + summary + '**', '', '| Test | Result |', '|---|---|']
+    const md = ['### App tests: ' + tier + (process.env.BROWSER ? ' on ' + process.env.BROWSER : '') + (shard[1] > 1 ? ' (part ' + shard.join(' of ') + ')' : ''), '', '**' + summary + '**', '', '| Test | Result |', '|---|---|']
       .concat(results.sort((a, b) => a.s.name.localeCompare(b.s.name)).map(r => `| ${r.s.name} | ${r.state === 'ok' ? '✅ ' + (r.pass ? r.pass + ' checks' : 'passed (its result line: ' + r.s.must.replace(/\|/g, '/') + ')') + (r.note ? ' ⚠️ ' + r.note : '') : r.state === 'skip' ? '⏭️ ' + r.why : '❌ ' + r.why.replace(/\|/g, '/')} |`));
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join('\n') + '\n');
   }

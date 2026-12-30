@@ -65,16 +65,16 @@ function fbConnect(){
   DATA.scores.c0={r:rr};
   LOG.forEach(function(e,i){DATA.log['L'+i]={ts:Date.now()-i*72e5,k:e[0],t:e[1],sid:''};});
   window.__DATA=DATA; var LIS=[];
-  window.__LISC=window.__LISC||{}; function fire(){if(window.__hold)return; LIS.forEach(function(f){try{f();}catch(e){}}); if(window.__SDOUT)window.__SDOUT();}
+  window.__LISC=window.__LISC||{}; function fire(c){if(window.__hold)return; if(window.__FIRE1&&c){var g=function(){LIS.forEach(function(f){if(f.c===c){try{f();}catch(e){}}});}; g(); setTimeout(g,0); return;} LIS.forEach(function(f){try{f();}catch(e){}}); if(window.__SDOUT)window.__SDOUT();}
   function snapDocs(col){return Object.keys(DATA[col]||{}).map(function(id){
     return {id:id,exists:true,hasPendingWrites:false,metadata:{hasPendingWrites:false,fromCache:false},data:function(){return DATA[col][id];}};});}
   function dr(path){var a=path.split('/');
     return {id:a[1],
       get:function(){var x=(DATA[a[0]]||{})[a[1]];return Promise.resolve({id:a[1],exists:!!x,data:function(){return x;}});},
-      set:function(o){ (DATA[a[0]]=DATA[a[0]]||{})[a[1]]=o; fire(); return Promise.resolve();},
+      set:function(o){ (DATA[a[0]]=DATA[a[0]]||{})[a[1]]=o; fire(a[0]); return Promise.resolve();},
       update:function(o){var c=(DATA[a[0]]=DATA[a[0]]||{})[a[1]]||{};Object.keys(o).forEach(function(k){c[k]=o[k];});DATA[a[0]][a[1]]=c;return Promise.resolve();},
-      delete:function(){delete (DATA[a[0]]||{})[a[1]];fire();return Promise.resolve();},
-      onSnapshot:function(cb){var f=function(){var x=(DATA[a[0]]||{})[a[1]];cb({id:a[1],exists:!!x,data:function(){return x;}});}; LIS.push(f); f(); return function(){};}};}
+      delete:function(){delete (DATA[a[0]]||{})[a[1]];fire(a[0]);return Promise.resolve();},
+      onSnapshot:function(cb){var f=function(){var x=(DATA[a[0]]||{})[a[1]];cb({id:a[1],exists:!!x,data:function(){return x;}});}; f.c=a[0]; LIS.push(f); f(); return function(){};}};}
   var FDB={
     collection:function(n){return {
       doc:function(id){return dr(n+'/'+id);},
@@ -83,7 +83,7 @@ function fbConnect(){
       serverGet:function(){return Promise.resolve({docs:snapDocs(n),metadata:{fromCache:false}});},
       recent:function(k,cb){var f=function(){cb({docs:snapDocs(n).sort(function(a,b){return b.data().ts-a.data().ts;}).slice(0,k)});};window.__LISC=window.__LISC||{};(window.__LISC[n]=window.__LISC[n]||[]).push(f);f();return function(){};},
       recentOnce:function(k){return Promise.resolve({docs:snapDocs(n).sort(function(a,b){return b.data().ts-a.data().ts;}).slice(0,k)});},
-      onSnapshot:function(cb){var Q=location.search; if(n==='roster'&&/nocopy/.test(Q)){cb({docs:[],metadata:{fromCache:true}});return function(){};} var f=function(){cb({docs:snapDocs(n),metadata:{fromCache:false}});}; if(n==='roster'&&/slowros/.test(Q)){setTimeout(function(){LIS.push(f);f();},2500);return function(){};} LIS.push(f);f();return function(){};}};},
+      onSnapshot:function(cb){var Q=location.search; if(n==='roster'&&/nocopy/.test(Q)){cb({docs:[],metadata:{fromCache:true}});return function(){};} var f=function(){cb({docs:snapDocs(n),metadata:{fromCache:false}});}; f.c=n; if(n==='roster'&&/slowros/.test(Q)){setTimeout(function(){LIS.push(f);f();},2500);return function(){};} LIS.push(f);f();return function(){};}};},
     doc:function(p){return dr(p);},
     batch:function(){var ops=[];var w={delete:function(d){ops.push(d);return w;},set:function(r,v,o){ops.push({__set:r,v:v,o:o});return w;},
       commit:function(){window.__hold=1; ops.forEach(function(d){if(d&&d.__set)d.__set.set(d.v,d.o); else if(d&&d.delete)d.delete();}); window.__hold=0; fire(); return Promise.resolve();}};return w;},
@@ -100,13 +100,13 @@ function fbConnect(){
         markMany:function(recs){recs.forEach(function(r){doc(r.day).e[r.sid]=r.ts;}); setTimeout(out,0); return Promise.resolve();},
         unmark:function(d,sids){var C=DATA.scansd||{}; Object.keys(C).forEach(function(k){var x=C[k]; if(x&&Number(x.day)===Number(d))(sids||[]).forEach(function(s){delete x.e[s];});}); setTimeout(out,0); return Promise.resolve();},
         listen:function(cb){L.push(cb); var SD=view(); cb(Object.keys(SD).map(function(d){return {day:Number(d),e:JSON.parse(JSON.stringify(SD[d]))};})); return function(){};}};})(),
-    raw:{set:function(c,id,o){(DATA[c]=DATA[c]||{})[id]=JSON.parse(JSON.stringify(o));fire();return Promise.resolve();},
+    raw:{set:function(c,id,o){(DATA[c]=DATA[c]||{})[id]=JSON.parse(JSON.stringify(o));fire(c);return Promise.resolve();},
       merge:function(c,id,o){var col=(DATA[c]=DATA[c]||{}), cur=col[id]||{};
         (function mg(dst,src){Object.keys(src).forEach(function(k){var v=src[k];
           if(v&&v.__del){delete dst[k];return;}
           if(v&&typeof v==='object'&&!Array.isArray(v)){if(!dst[k]||typeof dst[k]!=='object')dst[k]={}; mg(dst[k],v);} else dst[k]=v;});})(cur,o);
-        col[id]=cur; window.__writes=(window.__writes||0)+1; fire(); return Promise.resolve();},
-      listen:function(c,cb){var f=function(){cb(Object.keys(DATA[c]||{}).map(function(id){return {id:id,data:JSON.parse(JSON.stringify(DATA[c][id])),pending:false};}),{});};LIS.push(f);f();return function(){};}},
+        col[id]=cur; window.__writes=(window.__writes||0)+1; fire(c); return Promise.resolve();},
+      listen:function(c,cb){var f=function(){cb(Object.keys(DATA[c]||{}).map(function(id){return {id:id,data:JSON.parse(JSON.stringify(DATA[c][id])),pending:false};}),{});};f.c=c; LIS.push(f);f();return function(){};}},
     del:function(){return {__del:1};}
   };
   window.__FDB=FDB;
