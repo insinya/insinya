@@ -71,3 +71,54 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: lighthouse-report, path: .lighthouseci, include-hidden-files: true, retention-days: 14 }
+
+  app-quick:
+    name: App, quick checks (every screen, every bug fixed so far)
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/app/run.js quick
+        env: { JOBS: 3 }
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with: { name: app-quick-results, path: tests/app/.work/results, retention-days: 14 }
+
+  app-full:
+    name: App, every function (part ${{ matrix.part }} of 3)
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3] }
+    env:
+      HAS_TEMPLATE: ${{ secrets.TEMPLATE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      # the class record template lives in a private repository; without it those tests are skipped
+      - uses: actions/checkout@v5
+        if: env.HAS_TEMPLATE == 'true'
+        with:
+          repository: insinya/test-files
+          token: ${{ secrets.TEMPLATE_TOKEN }}
+          path: tests/fixtures/private
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: ffmpeg (the camera tests feed a made-up video to the browser's camera)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node tests/app/run.js full --shard ${{ matrix.part }}/3
+        env: { JOBS: 3 }
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: app-full-results-${{ matrix.part }}
+          path: tests/app/.work/results
+          retention-days: 14
