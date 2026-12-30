@@ -89,6 +89,23 @@ jobs:
         if: failure()
         with: { name: app-quick-results, path: tests/app/.work/results, retention-days: 14 }
 
+  app-speed:
+    name: App on a slow phone (321 students, processor 4 times slower)
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/app/run.js speed
+        env: { JOBS: 1 }
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with: { name: app-speed-results, path: tests/app/.work/results, retention-days: 14 }
+
   app-full:
     name: App, every function (part ${{ matrix.part }} of 3)
     needs: guard
