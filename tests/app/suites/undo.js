@@ -52,7 +52,8 @@ async function open(b,q){const pg=await b.newPage({viewport:{width:430,height:95
   if(html){const p2=await b.newPage(); await p2.route(/.*/,r=>r.request().url().startsWith('data:')?r.continue():r.abort()); await p2.setContent(html); await p2.emulateMedia({media:'print'}); await p2.waitForTimeout(300);
     const r=await p2.evaluate(()=>[...document.querySelectorAll('.c')].map(c=>{const cb=c.getBoundingClientRect(); const bad=[...c.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect(); return r.width&&(r.right>cb.right+1||r.left<cb.left-1||r.bottom>cb.bottom+1);}).map(e=>e.className||e.tagName); return {nm:(c.querySelector('.nm')||{}).textContent,bad:bad};}).filter(x=>x.bad.length));
     ok(!r.length,'every card keeps its name, code and QR inside the card, even a 90-letter name and an unbroken "WWWW…" name'+(r.length?': '+JSON.stringify(r.slice(0,3)).slice(0,300):''));
-    const pdf=await p2.pdf({format:'A4'}); ok(pdf.length>5000,'the cards print to A4 ('+Math.round(pdf.length/1024)+' KB)'); await p2.close();}
+    if(p2.context().browser().browserType().name()!=='chromium'){console.log('   (printing to PDF is checked on Chrome only: Playwright can make a PDF only there)'); await p2.close();}
+    else{const pdf=await p2.pdf({format:'A4'}); ok(pdf.length>5000,'the cards print to A4 ('+Math.round(pdf.length/1024)+' KB)'); await p2.close();}}
   ok(!pg.__e.length,'cards: no script errors '+pg.__e.slice(0,2).join(' | ')); await pg.close(); }
 // ---- 4 help screenshot: a huge noisy picture is shrunk under the limit; a non-picture is refused
 { const pg=await open(b);

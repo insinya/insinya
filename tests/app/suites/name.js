@@ -41,7 +41,7 @@ await p2.setContent('<!DOCTYPE html><html lang="en">'+lk+'</html>'); await p2.wa
 ok(await p2.title()==='Insinya','the students\' page tab says Insinya');
 ok(await p2.$eval('h1.wm [role="img"]',e=>e.getAttribute('aria-label'))==='Insinya','the students\' page shows Insinya');
 ok(await p2.$eval('h1.wm .wi',e=>getComputedStyle(e).fill)==='rgb(245, 197, 66)','with the gold banner i there too');
-ok(await p2.$eval('h1.wm',e=>/^Lora/.test(getComputedStyle(e).fontFamily)),'and in the same serif as the app');
+ok(await p2.$eval('h1.wm',e=>/^["']?Lora\b/.test(getComputedStyle(e).fontFamily)),'and in the same serif as the app');
 ok(!/Class Status/.test(await p2.textContent('body')),'and never says Class Status');
 ok(await p2.$eval('#tt .stmp',e=>e.getAttribute('aria-hidden')==='true'&&e.querySelectorAll('circle').length===2&&getComputedStyle(e).color==='rgb(169, 124, 18)'),'v85: the stamp points tile carries the student stamp in deep gold');
 await p2.screenshot({path:D+'t65/lookup_name.png',clip:{x:0,y:0,width:390,height:200}});

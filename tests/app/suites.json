@@ -316,7 +316,7 @@
   "file": "undo.js",
   "args": [],
   "env": "",
-  "min": 17,
+  "min": 16,
   "must": "ALL PASS",
   "needs": "",
   "timeout": 400,
