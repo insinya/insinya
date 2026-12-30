@@ -250,7 +250,7 @@ tr.drp td{opacity:.6}
 .drow button.on{color:#fff}.drow button.on.dka{background:#8E2A1F;border-color:#8E2A1F}.drow button.on.dkx{background:#3B4753;border-color:#3B4753}.drow button.on.dkp{background:#17503F;border-color:#17503F}
 .dendb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dendb button{border-radius:12px;padding:13px 20px;font-size:16px;border:1px solid #3B4753;background:transparent;color:#F2F5F8}.dendb button.pri{background:#5CC29C;border-color:#5CC29C;color:#04231F;font-weight:600}
 #scfoc{display:flex;align-items:center;gap:8px;padding:4px 14px;background:#111;font-size:12px;color:#C6D0DA;flex-wrap:wrap}#scfoc input{flex:1;min-width:120px;accent-color:#5CC29C}#scfoc label,#scfoc span{display:inline;margin:0;color:#C6D0DA;font-size:12px;font-weight:600}#scfoc button,#dfoot button[data-fauto]{background:transparent;color:#C6D0DA;border:1px solid #3B4753;border-radius:6px;padding:4px 10px;font-size:12px}#scfoc button.on,#dfoot button.on{background:#17503F;border-color:#2FA37A;color:#fff}#scfoc input.af,#dfoot input.af{opacity:.4}
-@media (max-width:800px){#scanov.door.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 42% auto minmax(0,1fr);grid-template-areas:"h" "v" "f" "s"}.dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px) and (orientation:landscape) and (min-height:480px){#scanov.on:not(.door){--rw:440px;--th:56px;--bh:74px;background:linear-gradient(90deg,#0B0F13 calc(100% - var(--rw)),#121921 0)}#scanov.on:not(.door)>*{margin-left:calc(100% - var(--rw))}#scanov.on:not(.door)>.top{margin-left:0;height:var(--th);flex:0 0 auto;box-sizing:border-box;padding:8px 18px}#scanov.on:not(.door)>.top b{font-size:19px}#scanov.on:not(.door)>.vid{position:absolute;margin:0;left:0;top:var(--th);bottom:var(--bh);width:calc(100% - var(--rw));min-height:0;flex:none}#scanov.on:not(.door).omr>.vid{top:calc(var(--th) + 48px)}#scanov.on:not(.door)>.omtb{position:absolute;margin:0;left:0;top:var(--th);width:calc(100% - var(--rw));height:48px;box-sizing:border-box;padding:6px 14px}#scanov.on:not(.door)>#scst{position:absolute;margin:0;left:0;bottom:44px;width:calc(100% - var(--rw));height:30px;box-sizing:border-box;overflow:hidden}#scanov.on:not(.door)>#scfoc{position:absolute;margin:0;left:0;bottom:0;width:calc(100% - var(--rw));height:44px;box-sizing:border-box;padding:4px 18px;flex-wrap:nowrap}#scanov.on:not(.door)>.res{font-size:24px;min-height:92px;padding:16px 20px}#scanov.on:not(.door)>.res small{font-size:15px}#scanov.on:not(.door)>.lst{font-size:15px;padding:8px 20px}#scanov.on:not(.door).use.suon>.vid{display:block}#scanov.on:not(.door).use.suon>.vid::after{content:'Paused while you type the points';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,15,19,.82);color:#DCE3EA;font-size:18px}}@media (max-width:800px){#scanov.door.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 42% auto minmax(0,1fr);grid-template-areas:"h" "v" "f" "s"}.dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #scanov.omr .vid{flex-basis:52%}
 #scanov .omtb{display:none;gap:6px;padding:7px 12px;background:#121921;border-bottom:1px solid #263039}
 #scanov.omr .omtb{display:flex}
@@ -1258,7 +1258,7 @@ function scBox(pts,out){
   var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
   var cx=(x0+x1)/2, cy=(y0+y1)/2, size=Math.max(x1-x0,y1-y0);
   /* accept only a code that sits in the middle of the frame and fills a good part of it */
-  var ok=Math.abs(cx-out/2)<out*0.18&&Math.abs(cy-out/2)<out*0.18&&size>out*0.2;
+  var ok=Math.abs(cx-out/2)<out*0.18&&Math.abs(cy-out/2)<out*0.18&&size>Math.min(out*0.2,out*70/(SC.side||out));
   return {ok:ok,x0:x0,y0:y0,x1:x1,y1:y1};
 }
 /* ZXing reports the three corner squares; widen their box to the whole code */
@@ -1312,7 +1312,7 @@ function scLoop(){
     if(bx&&bx.style.width!==bs+'px'){bx.style.width=bs+'px';bx.style.height=bs+'px';}
     /* read ONLY what is inside the white frame, so a neighbouring card is never picked up */
     var side=Math.min(w,h,bs/scale), sx=(w-side)/2, sy=(h-side)/2, out=Math.max(64,Math.round(Math.min(720,side)));
-    var cv=SC.cv||(SC.cv=document.createElement('canvas')); if(cv.width!==out){cv.width=out;cv.height=out;}
+    SC.side=side; var cv=SC.cv||(SC.cv=document.createElement('canvas')); if(cv.width!==out){cv.width=out;cv.height=out;}
     var cx=cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(v,sx,sy,side,side,0,0,out,out);
     var found=null;
     try{
@@ -1401,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-30 v95', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-31 v96', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
