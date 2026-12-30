@@ -219,6 +219,38 @@ tr.drp td{opacity:.6}
 
 #scanov.omr .top{background:#24456B;border-bottom-color:#24456B}
 #scanov.omr .box{display:none}
+#scanov.door.on{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"h h" "v s" "f s"}
+#scanov.door.on>*{display:none!important}
+#scanov.door.on>#dhead,#scanov.door.on>#dfoot,#scanov.door.on>#dside,#scanov.door.on>#dend{display:flex!important}
+#scanov.door.on>.vid{display:block!important;grid-area:v;min-height:0}
+#scanov.door.hitok>.vid{box-shadow:inset 0 0 0 8px #2FA37A}#scanov.door.hitam>.vid{box-shadow:inset 0 0 0 8px #C99A2E}#scanov.door.hitbad>.vid{box-shadow:inset 0 0 0 8px #D2513F}
+#dhead{grid-area:h;align-items:center;gap:12px;padding:10px 18px;background:#0D5C55;color:#fff;flex-wrap:wrap}
+#dhead h2{margin:0;padding:0;border:0;font-size:20px;font-weight:600;color:#fff}#dhead .sub{font-size:13px;opacity:.92}
+#dhead .cnt{background:#F5C542;color:#12302C;font-weight:700;font-size:18px;padding:6px 14px;border-radius:999px}
+#dhead button{border-radius:10px;padding:10px 16px;font-size:15px;border:1px solid #fff;background:transparent;color:#fff}#dhead button.pri{background:#fff;color:#0D5C55;font-weight:600}
+#dfoot{grid-area:f;align-items:center;gap:10px;padding:8px 16px;background:#121921;font-size:13px;color:#C6D0DA;flex-wrap:wrap}
+#dfoot label,#dfoot span{color:#C6D0DA;margin:0}#dfoot input[type=range]{width:180px;accent-color:#5CC29C}#dfoot button{background:transparent;color:#C6D0DA;border:1px solid #3B4753;border-radius:6px;padding:4px 10px;font-size:12px}
+#dside{grid-area:s;flex-direction:column;gap:12px;padding:16px;background:#121921;overflow:auto;min-height:0}
+.dcard{border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px;background:#1A222B;color:#F2F5F8!important}.dcard *{color:inherit}
+.dcard .k{font-size:14px;opacity:.88}.dcard .n{font-size:30px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}.dcard .d{font-size:15px;opacity:.92}
+.dcard.ok{background:#17503F}.dcard.am{background:#7A5712}.dcard.bad{background:#8E2A1F}.dcard.tip{border:2px solid #F5C542}.dcard.tip .k{color:#F5C542;opacity:1}
+#dside ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#dside li{display:flex;gap:8px;align-items:center;background:#1A222B;border-radius:10px;padding:8px 10px;font-size:15px}
+#dside li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dchip{border-radius:6px;padding:2px 8px;font-size:12px;background:#2A3440;color:#F2F5F8!important}.dchip.ok{background:#17503F}.dchip.am{background:#7A5712}
+#dside li button{background:transparent;color:#C6D0DA;border:1px solid #3B4753;border-radius:6px;padding:4px 8px;font-size:12px}
+#dmiss{background:transparent;color:#F2F5F8;border:1px solid #3B4753;border-radius:10px;padding:12px;font-size:15px;text-align:left;margin-top:auto}
+#dmissl{font-size:14px;color:#DCE3EA;line-height:1.6}
+#dend{position:absolute;inset:0;background:rgba(11,15,19,.97);align-items:flex-start;justify-content:center;z-index:5;overflow:auto;padding:16px;box-sizing:border-box}
+.dendp{margin:auto;width:min(880px,100%);background:#121921;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;color:#F2F5F8}
+.dendp h2{margin:0;padding:0;border:0;font-size:26px;font-weight:600;color:#F2F5F8}
+.dtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.dtiles div{border-radius:12px;padding:12px 14px;background:#2A3440;font-size:14px}.dtiles b{display:block;font-size:28px}
+.drow{display:flex;align-items:center;gap:8px;background:#1A222B;border-radius:12px;padding:8px 12px;flex-wrap:wrap}.drow span{flex:1;min-width:140px}
+.drow button{background:transparent;color:#DCE3EA;border:1px solid #3B4753;border-radius:8px;padding:8px 12px;font-size:14px}
+.drow button.on{color:#fff}.drow button.on.dka{background:#8E2A1F;border-color:#8E2A1F}.drow button.on.dkx{background:#3B4753;border-color:#3B4753}.drow button.on.dkp{background:#17503F;border-color:#17503F}
+.dendb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dendb button{border-radius:12px;padding:13px 20px;font-size:16px;border:1px solid #3B4753;background:transparent;color:#F2F5F8}.dendb button.pri{background:#5CC29C;border-color:#5CC29C;color:#04231F;font-weight:600}
+#scfoc{display:flex;align-items:center;gap:8px;padding:4px 14px;background:#111;font-size:12px}#scfoc input{flex:1;accent-color:#5CC29C}
+@media (max-width:800px){#scanov.door.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 42% auto minmax(0,1fr);grid-template-areas:"h" "v" "f" "s"}.dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #scanov.omr .vid{flex-basis:52%}
 #scanov .omtb{display:none;gap:6px;padding:7px 12px;background:#121921;border-bottom:1px solid #263039}
 #scanov.omr .omtb{display:flex}
@@ -1158,7 +1190,7 @@ function scMissShow(){
 }
 function scFlash(cls){var v=document.querySelector('#scanov .vid'); if(!v)return; v.classList.remove('fok','fdup','fbad'); void v.offsetWidth; if(cls)v.classList.add('f'+cls); clearTimeout(SC.ft); SC.ft=setTimeout(function(){v.classList.remove('fok','fdup','fbad');},900);}
 
-function scShow(cls,a,b){var r=document.getElementById('scres'); if(!r)return; clearTimeout(SC.rt); if(cls)scFlash(cls); if(cls)SC.rt=setTimeout(function(){var q=document.getElementById('scres'); if(q&&SC.stream){q.className='res';q.textContent='Ready for the next card';}},3500); r.className='res '+cls; r.innerHTML='';var x=document.createElement('div');x.textContent=a;r.appendChild(x); if(b){var y=document.createElement('small');y.textContent=b;r.appendChild(y);}}
+function scShow(cls,a,b){if(SC.mode==='door'&&DOOR){if(a!=='Ready')doorCard(cls==='bad'?'bad':'','Camera',a,b||''); return;}var r=document.getElementById('scres'); if(!r)return; clearTimeout(SC.rt); if(cls)scFlash(cls); if(cls)SC.rt=setTimeout(function(){var q=document.getElementById('scres'); if(q&&SC.stream){q.className='res';q.textContent='Ready for the next card';}},3500); r.className='res '+cls; r.innerHTML='';var x=document.createElement('div');x.textContent=a;r.appendChild(x); if(b){var y=document.createElement('small');y.textContent=b;r.appendChild(y);}}
 function scList(){
   if(SC.open&&SC.mode==='stamp'){stList();return;}
   if(SC.open&&SC.mode==='use'){suList();return;}
@@ -1179,6 +1211,7 @@ function scHandle(text){
   if(text===SC.last&&now-SC.lastAt<6000){SC.lastAt=now;return;}
   SC.last=text; SC.lastAt=now;
   var id=scFind(text);
+  if(SC.mode==='door'){SC.tipShown=false; if(DOOR)DOOR.tip=false; if(!id)doorNotCard(text); else doorHit(id); return;}
   if(!id&&/^CSA1\|/.test(String(text))){scBeep(false); scShow('bad','This is an answer sheet','Open the exam in Scores and tap Check answer sheets.'); return;}
   if(!id){scBeep(false); scShow('bad','Not a student card','Read: '+String(text).slice(0,60)); return;}
   if(SC.mode==='score'){gbScanHit(id);return;}
@@ -1225,7 +1258,7 @@ function scBox(pts,out){
   var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
   var cx=(x0+x1)/2, cy=(y0+y1)/2, size=Math.max(x1-x0,y1-y0);
   /* accept only a code that sits in the middle of the frame and fills a good part of it */
-  var ok=Math.abs(cx-out/2)<out*0.18&&Math.abs(cy-out/2)<out*0.18&&size>out*0.32;
+  var ok=Math.abs(cx-out/2)<out*0.18&&Math.abs(cy-out/2)<out*0.18&&size>out*0.2;
   return {ok:ok,x0:x0,y0:y0,x1:x1,y1:y1};
 }
 /* ZXing reports the three corner squares; widen their box to the whole code */
@@ -1278,7 +1311,7 @@ function scLoop(){
     var scale=Math.max(vr.width/w,vr.height/h)||1, bs=Math.round(Math.min(vr.width,vr.height)*0.7);
     if(bx&&bx.style.width!==bs+'px'){bx.style.width=bs+'px';bx.style.height=bs+'px';}
     /* read ONLY what is inside the white frame, so a neighbouring card is never picked up */
-    var side=Math.min(w,h,bs/scale), sx=(w-side)/2, sy=(h-side)/2, out=Math.max(64,Math.round(Math.min(560,side)));
+    var side=Math.min(w,h,bs/scale), sx=(w-side)/2, sy=(h-side)/2, out=Math.max(64,Math.round(Math.min(720,side)));
     var cv=SC.cv||(SC.cv=document.createElement('canvas')); if(cv.width!==out){cv.width=out;cv.height=out;}
     var cx=cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(v,sx,sy,side,side,0,0,out,out);
     var found=null;
@@ -1289,6 +1322,7 @@ function scLoop(){
     }catch(e){SC.err=String((e&&e.message)||e);}
     if(found){scHandle(found);}
     else if(SC.det&&!SC.busy){SC.busy=true; SC.det.detect(cv).then(function(r){SC.busy=false; var best=null; (r||[]).forEach(function(c){var b=scBox(c.cornerPoints||[],out); var dd=Math.abs((b.x0+b.x1)/2-out/2)+Math.abs((b.y0+b.y1)/2-out/2); if(b.ok&&(!best||dd<best.d))best={d:dd,v:c.rawValue};}); if(best)scHandle(best.v);}).catch(function(){SC.busy=false;SC.det=null;});}
+    if(!found)scIdleTip();
     if(SC.frames%5===1)scStatus();
     delay=Math.max(120,(performance.now()-t0)*2);
   }
@@ -1306,22 +1340,23 @@ function scOpen(){
     o.innerHTML='<div class="top"><b>Scan participation</b><span id="scn" style="font-size:13px;opacity:.8"></span><button id="scx">Close</button></div><div class="vid"><video id="scvid" playsinline webkit-playsinline muted autoplay></video><div class="box" id="scbox"></div></div><div id="scst" style="font-size:12px;padding:4px 14px;background:#111;opacity:.85">Starting camera…</div><div class="res" id="scres">Point the camera at a card</div><div class="lst" id="sclst"></div>';
     document.body.appendChild(o);
     document.getElementById('scx').onclick=function(){
+      if(SC.mode==='door'){doorEnd();return;}
       if(!document.getElementById('scmiss')&&SC.mode!=='score'&&SC.mode!=='stamp'&&SC.mode!=='use'&&SC.mode!=='omr'&&(SC.log||[]).length){var cc=scCount(); if(cc&&cc.miss.length&&scMissShow())return;}
       var mm=document.getElementById('scmiss'); if(mm)mm.remove(); scStop(); render();};
   }
-  var sm=SC.mode==='score', stm=SC.mode==='stamp', omm=SC.mode==='omr', um=SC.mode==='use'; o.classList.toggle('score',sm); o.classList.toggle('stamp',stm); o.classList.toggle('omr',omm); o.classList.toggle('use',um);
+  var sm=SC.mode==='score', stm=SC.mode==='stamp', omm=SC.mode==='omr', um=SC.mode==='use'; o.classList.toggle('score',sm); o.classList.toggle('stamp',stm); o.classList.toggle('omr',omm); o.classList.toggle('use',um); o.classList.toggle('door',SC.mode==='door');
   if(!document.getElementById('scomr')){var om=document.createElement('div'); om.className='omrp omrv'; om.id='scomr'; o.insertBefore(om,document.getElementById('sclst'));} var omb=document.getElementById('scomr'); if(omb){omb.style.display='none'; omb.innerHTML='';} var tb=o.querySelector('.top b'); if(tb)tb.textContent=sm?'Scan to score \u00b7 '+((GB.items[gbOpen]||{}).n||''):(stm?'Giving stamps':um?'USING POINTS':(omm?'Checking \u00b7 '+((GB.items[gbOpen]||{}).n||''):'Class participation'));
   if(!document.getElementById('scstp')){var sp=document.createElement('div'); sp.className='stp'; sp.id='scstp'; o.insertBefore(sp,document.getElementById('sclst'));}
   if(!document.getElementById('sckp')){var kp=document.createElement('div'); kp.className='kp'; kp.id='sckp'; o.insertBefore(kp,document.getElementById('sclst'));}
-  o.classList.add('on'); SC.open=true; SC.last=''; SC.frames=0; SC.err=''; SC.hold=0; SC.cur=null; SC.ask=null; SC.ucur=null; if(sm){gbScanList(); gbKp();} else if(stm){stBar(); stList();} else if(um){suPanel(); suList();} else if(omm){omList();} else scList();
+  o.classList.add('on'); SC.open=true; SC.openAt=Date.now(); SC.tipShown=false; SC.last=''; SC.frames=0; SC.err=''; SC.hold=0; SC.cur=null; SC.ask=null; SC.ucur=null; if(sm){gbScanList(); gbKp();} else if(stm){stBar(); stList();} else if(um){suPanel(); suList();} else if(omm){omList();} else scList(); if(SC.mode==='door')doorRender();
   if(omm){omCamUI(); if(OMCAM==='photo'){omCamStop(); var st1=document.getElementById('scst'); if(st1)st1.textContent=''; scShow('','Ready','Tap Take photo, photograph one answer sheet, then the next'); return;}} else {var otb=document.getElementById('omtb'); if(otb)o.classList.remove('photo');}
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scShow('bad','Camera not available','Open this page directly in Chrome or Safari (not inside Messenger, Facebook or another app)'); return;}
   SC.det=null; try{ if(window.BarcodeDetector)SC.det=new BarcodeDetector({formats:['qr_code']}); }catch(e){SC.det=null;}
-  var tries=[{video:{facingMode:{ideal:'environment'},width:{ideal:omm?1920:1280},height:{ideal:omm?1080:720}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}], i=0;
+  var tries=[{video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}], i=0;
   function next(err){
     if(i>=tries.length){var st9=document.getElementById('scst'); if(st9)st9.textContent='Camera off'; scShow('bad','Camera blocked or busy',(err&&err.name?err.name+': ':'')+'Allow camera for this site, close other apps using the camera, then tap Open scanner again'); return;}
     navigator.mediaDevices.getUserMedia(tries[i++]).then(function(st){
-      SC.stream=st; var v=document.getElementById('scvid'); v.srcObject=st;
+      SC.stream=st; scCamTune(st); var v=document.getElementById('scvid'); v.srcObject=st;
       var go=function(){v.play().catch(function(){}); if(SC.mode==='omr')setTimeout(function(){omCamCheckRes(v);},800);};
       go(); v.onloadedmetadata=go;
       scShow('', 'Ready',SC.mode==='score'?'Scan the student card on the first paper':(SC.mode==='stamp'?'Pick the points, then scan a card':SC.mode==='use'?'Scan a student\u2019s card to see their points':(SC.mode==='omr'?'Hold an answer sheet flat with its four black corner squares in view':'Hold ONE QR code in the middle of the frame, fairly close'))); scStatus(); clearTimeout(SC.timer); scLoop();
@@ -1349,7 +1384,7 @@ function viewScanTab(){
     '<div class="card"><h2>Use points</h2><p class="mute" style="margin-top:0">Scan a student\u2019s card to see their points, type how many to use, then tap Use. Nothing is taken until you tap Use, and every use has an Undo.'+(stAutoOn()?' Each time, choose Add to exam (raises this term\u2019s major exam) or Redeem a reward (grade unchanged).':'')+'</p>'+koboDupNote()+
     '<div class="flex" style="margin-top:6px"><button class="btn" id="suopen">Open points scanner</button></div></div>':'')+
     (!scanOn()?'':'<div class="card"><h2>'+(scUse()==='a'?'Scan attendance':scUse()==='b'?'Scan participation and attendance':'Scan participation')+'</h2>'+(scUse()!=='p'?'<p class="mute" style="margin-top:0">Each scan marks the student present in today\'s roll call for their block, or late once '+scLateMin()+' minutes have passed since the class start'+(scUse()==='b'?', and counts class participation too':'')+'. Change this in Setup \u2192 Grading.</p>':'')+'<p class="mute" style="margin-top:0">Camera scans each student card and counts that student as taking part today. One scan per student per day; scanning twice does nothing. This is class participation, not your roll call, and no stamps are given here.</p>'+
-    '<div class="flex"><button class="btn" id="scopen">Open scanner</button></div>'+scAttFinish()+
+    '<div class="flex"><button class="btn" id="scopen">Open scanner</button></div>'+scAttFinish()+doorStartCard()+
     '<p class="mute">Today: <b>'+todayN+'</b> scanned. All time from this scanner: '+tot+'.'+(scanPending?' <b>Some scans are waiting to sync.</b>':'')+'</p>'+
     (tot?(ask
       ? '<div class="note" style="margin-top:12px"><b>'+(ask==='t'?'Delete '+todayN+' scan'+(todayN===1?'':'s')+' from today?':'Delete all '+tot+' scan'+(tot===1?'':'s')+'?')+'</b> A copy is kept for 30 days, so you can bring them back.'+(ask==='a'?'<input type="text" id="scword" autocomplete="off" placeholder="Type DELETE to confirm" style="margin-top:10px">':'')+'<div class="flex" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="scno">Cancel</button><button class="btn danger" id="scyes">Yes, delete</button></div></div>'
@@ -1366,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-30 v92', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-30 v93', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -3586,6 +3621,165 @@ function scAttMark(id,st,day,now){
   var o={v:2,blk:blk,d:{},n:{}}; o.d[D]={}; o.d[D][id]=k; if(!att2[slug]&&!attLegacy[slug])o.mig=1;
   var p=db.raw.merge('att2',slug,o);
   return {k:k,blk:blk,slug:slug,D:D,p:p};
+}
+/* ===================== v93: camera set-up for webcams ===================== */
+function scCamTune(st){
+  SC.caps=null; SC.track=null; SC.afOn=false;
+  try{var tr=st.getVideoTracks()[0]; if(!tr)return; SC.track=tr; SC.camName=tr.label||'Camera';
+    var c=tr.getCapabilities?tr.getCapabilities():{}; SC.caps=c||{};
+    if(c&&c.focusMode&&c.focusMode.indexOf('continuous')>=0){tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).then(function(){SC.afOn=true; scFocusUI();}).catch(function(){});}
+  }catch(e){}
+  setTimeout(scFocusUI,600);
+}
+function scFocusCan(){var c=SC.caps||{}; return !!(c.focusDistance&&c.focusDistance.max>c.focusDistance.min&&c.focusMode&&c.focusMode.indexOf('manual')>=0);}
+function scFocusHtml(id){
+  var v=document.getElementById('scvid'), c=SC.caps||{}, f=c.focusDistance||{}, info=esc(SC.camName||'Camera')+(v&&v.videoWidth?' \u00b7 '+v.videoWidth+'\u00d7'+v.videoHeight:'')+(SC.afOn?' \u00b7 autofocus on':'');
+  if(!scFocusCan())return '<span>'+info+'</span>';
+  return '<span>'+info+'</span><label for="'+id+'" style="margin-left:auto">Focus</label><span aria-hidden="true">near</span><input type="range" id="'+id+'" min="'+f.min+'" max="'+f.max+'" step="'+(f.step||((f.max-f.min)/50))+'" value="'+(SC.focusV!=null?SC.focusV:f.min)+'"><span aria-hidden="true">far</span><button type="button" data-fauto="1">Auto</button>';
+}
+function scFocusBind(root){
+  if(!root)return; var r=root.querySelector('input[type=range]'), a=root.querySelector('[data-fauto]');
+  if(r)r.oninput=function(){SC.focusV=Number(r.value); if(SC.track)SC.track.applyConstraints({advanced:[{focusMode:'manual',focusDistance:SC.focusV}]}).then(function(){SC.afOn=false;}).catch(function(){});};
+  if(a)a.onclick=function(){SC.focusV=null; if(SC.track)SC.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).then(function(){SC.afOn=true; scFocusUI();}).catch(function(){});};
+}
+function scFocusUI(){
+  if(!SC.open)return;
+  if(SC.mode==='door'){var f=document.getElementById('dfoot'); if(f){f.innerHTML=scFocusHtml('dfoc'); scFocusBind(f);} return;}
+  var o=document.getElementById('scanov'), row=document.getElementById('scfoc');
+  if(!scFocusCan()){if(row)row.remove(); return;}
+  if(!row){row=document.createElement('div'); row.id='scfoc'; var st=document.getElementById('scst'); if(o&&st)o.insertBefore(row,st.nextSibling); else return;}
+  row.innerHTML=scFocusHtml('scfocr'); scFocusBind(row);
+}
+/* a few seconds with nothing read: say how to hold the card (webcams cannot focus up close) */
+function scIdleTip(){
+  if(SC.tipShown||!SC.open)return;
+  var since=Date.now()-Math.max(SC.lastAt||0,SC.openAt||0);
+  if(SC.mode==='door'){if(DOOR&&!DOOR.paused&&!DOOR.card&&!DOOR.tip&&Date.now()-DOOR.last>5000){DOOR.tip=true; SC.tipShown=true; doorRender();} return;}
+  if((SC.mode==='part'||SC.mode==='stamp'||SC.mode==='use'||SC.mode==='score')&&!SC.cur&&since>6000&&SC.frames>20){SC.tipShown=true;
+    scShow('','Can\u2019t read the card yet?','Hold it about 30 cm away, inside the box, out of the light\u2019s glare'+(scFocusCan()?'. Still blurry? Move the Focus slider.':'.'));}
+}
+
+/* ===================== v93: check in at the door ===================== */
+var DOOR=null;
+function doorUse(){return scUse()==='a'?'a':'b';}
+function doorStartCard(){
+  var bl=blocks(); if(!bl.length)return '';
+  var cur=rcCurBlk();
+  return '<div class="note" style="margin-top:12px"><b>Check in at the door</b> \u2014 a laptop or tablet with a camera at the door: each student shows their card as they come in and is marked present or late'+(doorUse()==='b'?', with class participation':'')+'. When everyone is in, you choose for those who did not come.'+
+    '<div class="flex" style="margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap"><label for="dblk" style="margin:0">Block</label><select id="dblk" style="max-width:220px">'+bl.map(function(b){return '<option value="'+esc(b)+'"'+(b===cur?' selected':'')+'>'+esc(b||'No block')+'</option>';}).join('')+'</select><button class="btn" id="dopen">Start check-in</button></div></div>';
+}
+function doorStart(b){
+  if(!roster||!Object.keys(roster).length){toast('Add your students in Setup \u2192 Class list first');return;}
+  DOOR={b:b,log:[],card:null,tip:false,paused:false,last:Date.now(),ch:{},miss:false}; SC.mode='door'; scOpen();
+  logEv('roll','Started check-in at the door for '+(b||'no block'));
+}
+function doorMem(){var day=scToday(); return clsSort(students().filter(function(s){return !s.dr&&blkOnId(s.id,s.blk,day)===DOOR.b;}),true);}
+function doorMarks(){return ((attSum[slugOf(DOOR.b)]||{}).d||{})[String(scToday())]||{};}
+function doorHM(t){var d=new Date(t); return sch12(('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),true);}
+function doorSched(){
+  var td=schToday().filter(function(x){return x.b===DOOR.b;})[0]; if(!td)return null;
+  var m=schHm(td.t1)+scLateMin(); return {time:schTimeStr(td.t1,td.t2),late:sch12(('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2),true)};
+}
+function doorEls(){
+  var o=document.getElementById('scanov'); if(!o)return null;
+  ['dhead','dside','dfoot'].forEach(function(id){if(!document.getElementById(id)){var d=document.createElement('div'); d.id=id; o.appendChild(d);}});
+  return o;
+}
+function doorRender(){
+  if(!DOOR||SC.mode!=='door')return; var o=doorEls(); if(!o)return;
+  var mem=doorMem(), mk=doorMarks(), inn=mem.filter(function(s){return mk[s.id]==='p'||mk[s.id]==='l';}), not=mem.filter(function(s){return mk[s.id]!=='p'&&mk[s.id]!=='l';}), sc=doorSched(), use=doorUse();
+  document.getElementById('dhead').innerHTML='<div style="flex:1;min-width:220px"><h2>Check in \u00b7 '+esc(DOOR.b||'No block')+'</h2><div class="sub">'+(sc?esc(sc.time)+' \u00b7 late after '+esc(sc.late):'Not on today\u2019s schedule: everyone is marked present')+' \u00b7 '+(use==='b'?'present, late and participation are recorded':'present and late are recorded')+'</div></div>'+
+    '<span class="cnt" aria-live="polite">'+inn.length+' of '+mem.length+' in</span><button type="button" id="dpause">'+(DOOR.paused?'Resume':'Pause')+'</button><button type="button" class="pri" id="dendb">End check-in</button>';
+  var c=DOOR.card||(DOOR.paused?{cls:'',k:'Paused',n:'Check-in paused',d:'The camera is off. Tap Resume to go on; nothing is lost.'}:DOOR.tip?{cls:'tip',k:'Shown after 5 seconds with no read',n:'Can\u2019t read the card yet',d:'Hold it about 30 cm away, inside the box, out of the light\u2019s glare.'+(scFocusCan()?' Still blurry? Move the Focus slider.':'')}:{cls:'',k:'Next, please',n:'Show your card',d:'Your name appears here when it is read.'});
+  if(DOOR.card&&DOOR.tip)c=DOOR.card;
+  var live=DOOR.log.filter(function(e){return !e.undone;});
+  document.getElementById('dside').innerHTML='<div class="dcard '+c.cls+'" id="dcard" role="status" aria-live="assertive"><div class="k">'+esc(c.k)+'</div><div class="n">'+esc(c.n)+'</div><div class="d">'+esc(c.d)+'</div></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Just checked in</b><span style="font-size:13px;color:#9DB0C2">newest first</span></div>'+
+    '<ul>'+live.slice(0,6).map(function(e){var i=DOOR.log.indexOf(e); return '<li><span class="nm">'+esc(e.name)+'</span><span style="color:#9DB0C2">'+esc(doorHM(e.t))+'</span><span class="dchip '+(e.k==='p'?'ok':'am')+'">'+(e.k==='p'?'present':e.k==='l'?'late':'sitting in')+'</span><button type="button" data-dundo="'+i+'" aria-label="Undo '+esc(e.name)+'">Undo</button></li>';}).join('')+'</ul>'+
+    (DOOR.miss?'<div id="dmissl">'+(not.length?not.map(function(s){return esc(s.name);}).join('<br>'):'Everyone is in.')+'</div>':'')+
+    '<button type="button" id="dmiss">'+(DOOR.miss?'Hide the list':(not.length?'Not in yet: '+not.length+' student'+(not.length===1?'':'s')+' \u2014 see who':'Everyone is in'))+'</button>';
+  var f=document.getElementById('dfoot'); if(f&&!f.innerHTML){f.innerHTML=scFocusHtml('dfoc'); scFocusBind(f);}
+  var p=document.getElementById('dpause'); if(p)p.onclick=doorPause;
+  var e2=document.getElementById('dendb'); if(e2)e2.onclick=doorEnd;
+  var ms=document.getElementById('dmiss'); if(ms)ms.onclick=function(){DOOR.miss=!DOOR.miss; doorRender();};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dundo]'),function(b){b.onclick=function(){doorUndo(Number(b.getAttribute('data-dundo')));};});
+}
+function doorCard(cls,k,n,d){
+  if(!DOOR)return; var at=Date.now(); DOOR.card={cls:cls,k:k,n:n,d:d,at:at}; DOOR.last=at; DOOR.tip=false; doorRender();
+  var o=document.getElementById('scanov'); if(o){o.classList.remove('hitok','hitam','hitbad'); if(cls==='ok'||cls==='am'||cls==='bad')o.classList.add('hit'+cls); clearTimeout(DOOR.ft); DOOR.ft=setTimeout(function(){o.classList.remove('hitok','hitam','hitbad');},900);}
+  clearTimeout(DOOR.ct); DOOR.ct=setTimeout(function(){if(DOOR&&DOOR.card&&DOOR.card.at===at){DOOR.card=null; DOOR.last=Date.now(); doorRender();}},4000);
+}
+function doorNotCard(text){
+  scBeep(false); SC.hold=performance.now()+900;
+  if(/^CSA1\|/.test(String(text)))doorCard('bad','Not a student card','This is an answer sheet','Check answer sheets from the exam in Scores.');
+  else doorCard('bad','Not a student card','This QR code is not an Insinya card','Check that it is the card from this class.');
+}
+function doorPart(id,day,now,sit){
+  var docId=day+'_'+id; if(scanDocs[docId])return '';
+  var rec={sid:id,day:day,ts:now}; if(sit)rec.x=1; scanDocs[docId]=rec; scanNew[docId]=rec; scanRebuild();
+  db.dayScans.mark(day,id,sit?-now:now).catch(function(e){delete scanDocs[docId]; delete scanNew[docId]; scanRebuild(); doorCard('bad','NOT saved',(roster[id]||{}).name||id,'Class participation was not saved ('+((e&&e.code)||'error')+')');});
+  return docId;
+}
+function doorHit(id){
+  if(!DOOR)return; var st=roster[id], day=scToday(), now=Date.now(), sb=blkOnId(id,st.blk,day), use=doorUse();
+  if(!db){scBeep(false); doorCard('bad','Not saved','Saving is not available in this view',''); return;}
+  SC.hold=performance.now()+1200;
+  if(sb===null){scBeep(false); doorCard('bad','Dropped',st.name,'Marked as not enrolled today. If they are back, change it in Setup \u2192 Class list.'); return;}
+  if(sb===DOOR.b){
+    var am=scAttMark(id,st,day,now);
+    if(am.err){scBeep(false); doorCard('bad','Not counted',st.name,am.err); return;}
+    if(am.dup){scBeep(false); var pv=DOOR.log.filter(function(e){return e.sid===id&&!e.undone&&e.k!=='sit';})[0];
+      doorCard('','Already in',st.name,(pv?'Checked in at '+doorHM(pv.t):'Already marked '+(am.k==='l'?'late':'present')+' today')+'. Nothing changed. Next, please.'); return;}
+    var ent={sid:id,name:st.name,t:now,k:am.k,att:{slug:am.slug,D:am.D,id:id}};
+    am.p.catch(function(e){doorCard('bad','Attendance NOT saved',st.name,'Error: '+((e&&e.code)||'unknown'));});
+    logEv('roll',(am.k==='l'?'Checked in late at the door: ':'Checked in at the door: ')+st.name+' ('+(am.blk||'no block')+')',id);
+    var pk=use==='b'?doorPart(id,day,now,false):''; if(pk)ent.pk=pk;
+    DOOR.log.unshift(ent); scBeep(true);
+    doorCard(am.k==='l'?'am':'ok',(am.k==='l'?'Late':'Present')+' \u00b7 '+doorHM(now),st.name,(sb||'')+(st.sch?' \u00b7 '+st.sch:'')+(use==='b'?(pk?' \u00b7 participation counted':' \u00b7 participation already counted today'):''));
+    return;
+  }
+  var noCls=!!(sb&&schSet(sb)&&!schMeetsToday(sb)), pk2=use==='b'?doorPart(id,day,now,true):'';
+  if(pk2)DOOR.log.unshift({sid:id,name:st.name,t:now,k:'sit',pk:pk2});
+  scBeep(false);
+  doorCard('am',noCls?'No class today for '+sb:'From '+(sb||'no block')+' \u00b7 sitting in',st.name,(noCls?'Their block has no class today on your schedule, so attendance is not recorded.':'Not this class: attendance not recorded.')+(use==='b'?(pk2?' Participation counted as a sit-in.':' Participation already counted today.'):''));
+  logEv('scan','Checked in at the door for '+(DOOR.b||'no block')+' but is in '+(sb||'no block')+': '+st.name,id);
+}
+function doorUndo(i){
+  var e=DOOR&&DOOR.log[i]; if(!e||e.undone)return; e.undone=true;
+  if(e.att)scAttUndo({att:e.att,name:e.name});
+  if(e.pk){scDelKeys([e.pk]).catch(function(){}); delete scanDocs[e.pk]; delete scanNew[e.pk]; scanMergeAll();}
+  logEv('roll','Undid the check-in of '+e.name+' at the door',e.sid); DOOR.card=null; doorRender();
+}
+function doorPause(){
+  if(!DOOR)return;
+  if(DOOR.paused){DOOR.paused=false; DOOR.last=Date.now(); scOpen(); return;}
+  DOOR.paused=true; clearTimeout(SC.timer); if(SC.stream){SC.stream.getTracks().forEach(function(t){t.stop();});} SC.stream=null; DOOR.card=null; doorRender();
+}
+function doorEnd(){
+  if(!DOOR)return; var o=document.getElementById('scanov'), ex=document.getElementById('dend');
+  if(ex){ex.remove(); return;}
+  var mem=doorMem(), mk=doorMarks(), not=mem.filter(function(s){return mk[s.id]!=='p'&&mk[s.id]!=='l';}), sit={};
+  DOOR.log.forEach(function(e){if(!e.undone&&e.k==='sit')sit[e.sid]=1;});
+  var d=document.createElement('div'); d.id='dend'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','End check-in');
+  var day=new Date(); var row=function(s){var k=DOOR.ch[s.id]||'a'; return '<div class="drow"><span>'+esc(s.name)+'</span>'+[['a','Absent'],['x','Excused'],['p','Present, no card']].map(function(x){return '<button type="button" class="dk'+x[0]+(k===x[0]?' on':'')+'" aria-pressed="'+(k===x[0])+'" data-dch="'+esc(s.id)+'|'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';};
+  d.innerHTML='<div class="dendp"><div><h2>End check-in for '+esc(DOOR.b||'No block')+'?</h2><div style="font-size:15px;color:#C6D0DA">'+esc(day.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'</div></div>'+
+    '<div class="dtiles"><div style="background:#17503F"><b>'+mem.filter(function(s){return mk[s.id]==='p';}).length+'</b>present</div><div style="background:#7A5712"><b>'+mem.filter(function(s){return mk[s.id]==='l';}).length+'</b>late</div><div><b>'+not.length+'</b>not in yet</div><div><b>'+Object.keys(sit).length+'</b>sat in from other blocks</div></div>'+
+    (not.length?'<b style="font-size:16px">Not in yet: choose for each, then finish</b><div style="display:flex;flex-direction:column;gap:6px">'+not.map(row).join('')+'</div>':'<p style="margin:0">Everyone is in.</p>')+
+    '<div class="dendb"><button type="button" class="pri" id="dsave">'+(not.length?'Save and finish':'Finish')+'</button><button type="button" id="dkeep">Keep checking in</button><span style="margin-left:auto;font-size:13px;color:#9DB0C2">Everything stays editable in Roll call.</span></div></div>';
+  o.appendChild(d);
+  Array.prototype.forEach.call(d.querySelectorAll('[data-dch]'),function(b){b.onclick=function(){var p=b.getAttribute('data-dch').split('|'); DOOR.ch[p[0]]=p[1]; d.remove(); doorEnd();};});
+  document.getElementById('dkeep').onclick=function(){d.remove();};
+  document.getElementById('dsave').onclick=function(){doorSave(not);};
+  var f=document.getElementById('dsave'); if(f)f.focus();
+}
+function doorSave(not){
+  var b=DOOR.b, day=scToday(), D=String(day), slug=slugOf(b), n={a:0,x:0,p:0};
+  if(not.length&&db){var o={v:2,blk:b,d:{},n:{}}; o.d[D]={}; not.forEach(function(s){var k=DOOR.ch[s.id]||'a'; o.d[D][s.id]=k; n[k]++;});
+    if(!att2[slug]&&!attLegacy[slug])o.mig=1;
+    db.raw.merge('att2',slug,o).catch(function(e){toast('Not saved ('+((e&&e.code)||'error')+')');});}
+  logEv('roll','Check-in at the door for '+(b||'no block')+' on '+dayStr(day)+' ended'+(not.length?': '+n.a+' absent, '+n.x+' excused, '+n.p+' present without a card':''));
+  toast('Check-in saved for '+(b||'no block')); var dd=document.getElementById('dend'); if(dd)dd.remove();
+  DOOR=null; scStop(); SC.mode='part'; var o2=document.getElementById('scanov'); if(o2)o2.classList.remove('door'); render();
 }
 function scAttUndo(e){if(!db||!e.att)return; var o={d:{}}; o.d[e.att.D]={}; o.d[e.att.D][e.att.id]=db.del(); db.raw.merge('att2',e.att.slug,o).catch(wErr('Attendance undo')); logEv('roll','Undid the attendance scan of '+e.name);}
 /* after scanning: the students of a block not scanned today are marked absent with one tap */
@@ -7621,6 +7815,7 @@ function bind(){
   bindAward(app); bindGuide();
   Array.prototype.forEach.call(app.querySelectorAll('[data-hq]'),function(b){b.onclick=function(){HLP={q:'',open:null,ctx:b.getAttribute('data-hq')}; tab='guide'; armed=null; render(); window.scrollTo(0,0);};});
   var sob=$('#scopen'); if(sob)sob.onclick=function(){SC.mode='part'; scOpen();};
+  var dob=$('#dopen'); if(dob)dob.onclick=function(){var sel=$('#dblk'); doorStart(sel?sel.value:rcCurBlk());};
   var stob=$('#stopen'); if(stob)stob.onclick=stOpen;
   var suob=$('#suopen'); if(suob)suob.onclick=suOpen;
   var kst=$('#kstop'); if(kst)kst.onchange=function(){draft.kstop=kst.value;};
