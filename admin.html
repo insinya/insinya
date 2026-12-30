@@ -1191,7 +1191,10 @@ function scHandle(text){
   var did=[], ent={id:null,sid:id,name:st.name,ts:now}, cb=(schToday().filter(function(x){return x.st==='now';})[0]||{}).b, sb=blkOnId(id,st.blk,day);
   var other=onNow.length>0&&sb!==null&&onNow.indexOf(sb)<0; if(onNow.length&&!other)cb=sb;
   if(other&&use==='a'){scBeep(false); scShow('dup',st.name,'From '+(sb||'no block')+', not this class ('+(cb||'no block')+') \u00b7 attendance not recorded: '+(sb||'their block')+' has no class now. If they do, take it in Roll call.'); return;}
-  if(use!=='p'&&!other){
+  var noCls=use!=='p'&&!other&&sb!==null&&schSet(sb)&&!schMeetsToday(sb);
+  if(noCls&&use==='a'){scBeep(false); scShow('dup',st.name,(sb||'Their block')+' has no class today on your schedule \u00b7 attendance not recorded. If they do, take it in Roll call.'); return;}
+  if(noCls)did.push('attendance not recorded: '+(sb||'their block')+' has no class today');
+  if(use!=='p'&&!other&&!noCls){
     var am=scAttMark(id,st,day,now);
     if(am.dup){if(use==='a'){scBeep(false); scShow('dup',st.name,'Already marked '+(am.k==='l'?'late':'present')+' today'); return;}}
     else if(am.p){ent.att={slug:am.slug,D:am.D,id:id}; did.push(am.k==='l'?'marked late':'marked present');
@@ -1363,7 +1366,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-30 v91', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-30 v92', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -3346,6 +3349,9 @@ function schToday0(){
   out.forEach(function(x){x.st=x===cur?'now':(x===next&&!cur?'next':(x.z<mins?'done':''));});
   return out;
 }
+/* v92: does this block have days and a time set, and does it meet today */
+function schSet(b){return memo('schS'+b,function(){return recClasses().some(function(c){if(c.b!==b)return false; var s=schOf(recInfo(c.sj,c.b)); return !!(s.dw&&s.t1);});});}
+function schMeetsToday(b){return schToday().some(function(x){return x.b===b;});}
 function schAny(){return memo('schA',function(){return recClasses().some(function(c){var s=schOf(recInfo(c.sj,c.b)); return s.dw&&s.t1;});});}
 function rcCurBlk(){
   var bl=blocks(); if(rcBlk&&bl.indexOf(rcBlk)>=0)return rcBlk;
