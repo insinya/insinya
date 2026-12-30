@@ -46,7 +46,7 @@ function runOne(s) {
   console.log(`Insinya app tests: ${tier}${shard[1] > 1 ? ' (part ' + shard.join(' of ') + ')' : ''}, ${list.length} suites, ${JOBS} at a time` + (hasTpl ? '' : '; class record template not present') + (hasSoffice ? '' : '; LibreOffice not installed'));
   const results = [], queue = list.slice();
   await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) { const s = queue.shift(); const r = await runOne(s); results.push(r);
-    console.log((r.state === 'ok' ? 'OK   ' : r.state === 'skip' ? 'SKIP ' : 'FAIL ') + s.name + (r.state === 'ok' ? ' (' + r.pass + ' checks, ' + r.secs + ' s)' : ': ' + r.why)); } }));
+    console.log((r.state === 'ok' ? 'OK   ' : r.state === 'skip' ? 'SKIP ' : 'FAIL ') + s.name + (r.state === 'ok' ? ' (' + (r.pass ? r.pass + ' checks' : 'result line found') + ', ' + r.secs + ' s)' : ': ' + r.why)); } }));
   // a failure next to other tests gets one more run on its own
   for (const r of results.filter(r => r.state === 'fail')) {
     const again = await runOne(r.s);
@@ -58,7 +58,7 @@ function runOne(s) {
   console.log('-----\n' + summary); ok.filter(r => r.note).forEach(r => console.log('NOTE ' + r.s.name + ': ' + r.note));
   if (process.env.GITHUB_STEP_SUMMARY) {
     const md = ['### App tests: ' + tier + (shard[1] > 1 ? ' (part ' + shard.join(' of ') + ')' : ''), '', '**' + summary + '**', '', '| Test | Result |', '|---|---|']
-      .concat(results.sort((a, b) => a.s.name.localeCompare(b.s.name)).map(r => `| ${r.s.name} | ${r.state === 'ok' ? '✅ ' + r.pass + ' checks' + (r.note ? ' ⚠️ ' + r.note : '') : r.state === 'skip' ? '⏭️ ' + r.why : '❌ ' + r.why.replace(/\|/g, '/')} |`));
+      .concat(results.sort((a, b) => a.s.name.localeCompare(b.s.name)).map(r => `| ${r.s.name} | ${r.state === 'ok' ? '✅ ' + (r.pass ? r.pass + ' checks' : 'passed (its result line: ' + r.s.must.replace(/\|/g, '/') + ')') + (r.note ? ' ⚠️ ' + r.note : '') : r.state === 'skip' ? '⏭️ ' + r.why : '❌ ' + r.why.replace(/\|/g, '/')} |`));
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join('\n') + '\n');
   }
   process.exit(bad.length ? 1 : 0);

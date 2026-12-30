@@ -1088,5 +1088,29 @@
   "needs": "template",
   "timeout": 900,
   "mustCount": 1
+ },
+ {
+  "name": "door-check-in",
+  "tier": "full",
+  "file": "door.js",
+  "args": [],
+  "env": "",
+  "min": 24,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 600
+ },
+ {
+  "name": "webcam",
+  "tier": "full",
+  "file": "webcam.js",
+  "args": [],
+  "env": "",
+  "min": 6,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 400
  }
 ]
