@@ -8,3 +8,7 @@ firestore-debug.log
 student-codes*.csv
 *backup*.json
 *backup*.zip
+
+# The app tests' work folder, and the class record template (kept in a private repository, never here)
+tests/app/.work/
+tests/fixtures/private/
