@@ -2,7 +2,7 @@
 // Runs first in every check; it fails if a file that could hold real students' data is added.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const SKIP = new Set(['.git', 'node_modules', 'test-results', 'playwright-report', '.lighthouseci']);
+const SKIP = new Set(['.git', 'node_modules', 'test-results', 'playwright-report', '.lighthouseci', '.work']);
 const FIXTURES = path.join('tests', 'fixtures') + path.sep;
 const problems = [];
 const files = [];
@@ -20,6 +20,10 @@ for (const rel of files) {
   if (!rel.startsWith(FIXTURES) && DATA_NAMES.some(r => r.test(unix)))
     problems.push(unix + ': looks like class data (student codes, published records, a backup or a spreadsheet). Keep it out of this repository.');
 }
+
+// The class record template belongs to its author and stays in a private repository
+if (files.some(f => f.split(path.sep).join('/').startsWith('tests/fixtures/private/')))
+  problems.push('tests/fixtures/private: this folder holds the class record template and must never be added to this public repository');
 
 // The fixture is fictional: student IDs start with 99- and the school is "Sample School"
 const fixDir = path.join(ROOT, 'tests', 'fixtures', 'students-page');
