@@ -1,0 +1,33 @@
+const {chromium}=require('playwright'); const D=require('../lib').W;
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}});
+const errs=[];pg.on('pageerror',e=>errs.push(e.stack.slice(0,400)));
+await pg.route(/gstatic|googleapis|cdnjs|jsdelivr/,r=>r.abort());
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+const tabs=async()=>pg.evaluate(()=>Array.from(document.querySelectorAll('.tabs [data-tab]')).map(e=>e.getAttribute('data-tab')).join(','));
+ok(/scan/.test(await tabs()),'Scan tab there by default');
+await pg.evaluate(()=>window.__T.cfgSet({stOff:true})); await pg.waitForTimeout(200);
+await pg.click('.tabs [data-tab="@setup"]'); await pg.waitForTimeout(200);
+const st=await pg.$$('[data-tab="use"], .stab'); 
+// find the "What you use this app for" card
+await pg.click('[data-tab="grading"]'); await pg.waitForTimeout(200);
+ok(!!(await pg.$('#usesc')),'Card scanning switch in Setup');
+await pg.click('#usesc'); await pg.waitForTimeout(300);
+const t2=await tabs(); console.log('tabs',t2);
+ok(!/scan/.test(t2),'Scan tab hidden when card scanning and stamps are off');
+const setupTxt=await pg.textContent('#app');
+ok(!/A card scan records/.test(setupTxt)&&!/Card scans/.test(setupTxt.split('Class participation is scored from')[1]||''),'scan settings and "Card scans" option hidden');
+ok(/A tally I keep in Roll call/.test(setupTxt),'roll call tally offered for participation');
+const sub=await pg.evaluate(()=>Array.from(document.querySelectorAll('.stab')).map(e=>e.textContent).join(','));
+ok(!/Kobo/.test(sub)||(await pg.evaluate(()=>!!window.__T.imp&&!!window.__T.imp().at)),'Kobo hidden unless a Kobo import is stored ('+sub+')');
+ok(await pg.evaluate(()=>window.__T.cpSrc?window.__T.cpSrc()==='t':true),'participation now from the roll call tally');
+await pg.click('.tabs [data-tab="roll"]'); await pg.waitForTimeout(300);
+const rc=await pg.evaluate(()=>({tly:document.querySelectorAll('[data-rct]').length, rows:document.querySelectorAll('[data-rcs]').length, txt:document.getElementById('app').innerText.slice(0,300)}));
+console.log('ROLL',JSON.stringify(rc).slice(0,400));
+ok(rc.tly>0||rc.rows===0,'roll call shows the participation tally next to each student');
+// stamps back on: Scan tab returns with only the stamp scanner
+await pg.evaluate(()=>window.__T.cfgSet({stOff:false})); await pg.waitForTimeout(200); await pg.click('.tabs [data-tab="roll"]'); await pg.waitForTimeout(200);
+ok(/scan/.test(await tabs()),'Scan tab back for stamps');
+await pg.click('.tabs [data-tab="scan"]'); await pg.waitForTimeout(200);
+ok(!(await pg.$('#scopen'))&&!!(await pg.$('#stopen')),'only the stamp scanner there');
+console.log('errors',errs.join('\n')||'none'); console.log(fails?'FAILS '+fails:'ALL PASS'); await b.close();})();

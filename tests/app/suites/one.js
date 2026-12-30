@@ -1,0 +1,25 @@
+// one block only: class record totals belong to "every block"; the per-term switch, warnings and notes work the same
+const {chromium}=require('playwright'); const D=require('../lib').W; let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+await pg.route(/gstatic|googleapis|cdnjs|jsdelivr/,r=>r.abort());
+await pg.route('**/xlsx.full.min.js',r=>r.fulfill({path:(require('../lib').W+'node_modules/xlsx/dist/xlsx.full.min.js'),contentType:'application/javascript'}));
+await pg.goto('file://'+D+'preview.html?terms&fresh'); await pg.waitForTimeout(1500);
+const T=(f,a)=>pg.evaluate(f,a);
+const n=await T(()=>{const T=window.__T; T.students().filter(s=>s.blk!=='BSIT 1A').forEach(s=>T.setRoster(s.id,{blk:'BSIT 1A'})); T.render(); return T.blocks();});
+ok(n.length===1,'one block: '+JSON.stringify(n));
+await T(()=>{const F=window.__FDB, d={}; window.__T.students().forEach((s,i)=>d[s.id]=i%3?'p':'a'); F.raw.merge('att2','bsit-1a',{v:2,blk:'BSIT 1A',d:{'20261202':d,'20261206':d}});}); await pg.waitForTimeout(300);
+await pg.click('.tabs [data-tab="scores"]'); await pg.waitForTimeout(300); await pg.setInputFiles('#scf',D+'t56/full_saved.xlsx'); await pg.waitForTimeout(7000);
+const items=await T(()=>window.__T.gbList().filter(i=>i.ci).map(i=>i.t+i.ci+':'+i.b.length+':'+i.rp));
+ok(items.length===8&&items.every(x=>/:0:1$/.test(x)),'one total per term and kind, for every block, used in place ('+items.join(' ')+')');
+await pg.click('.tabs [data-tab="roll"]'); await pg.waitForTimeout(200); await pg.click('[data-rce="BSIT 1A|20261202"]'); await pg.waitForTimeout(200);
+ok(!!(await pg.$('.rcci')),'roll call warns on a Prelim day');
+await pg.click('.rcci [data-cirp="p|0"]'); await pg.waitForTimeout(300);
+const it2=await T(()=>window.__T.gbList().filter(i=>i.ci).map(i=>i.t+':'+i.rp).join(' '));
+ok(/p:0 p:0/.test(it2)&&!/[msf]:0/.test(it2),'the Prelim switches alone: '+it2);
+await T(()=>{window.__T.rcClear(); window.__T.render();});
+const g=await T(()=>{const T=window.__T; const bad=[]; T.students().forEach(s=>['p','m'].forEach(t=>{const c=T.gradeOf(s,t).c.at, ca=T.gbCarry(s,t,'at'); const ad=ca&&ca.rp?0:T.attDaysS(s.id,s.blk,t); if(ca&&Math.abs(c.max-(ad+ca.m))>0.001)bad.push(s.name+t+' '+c.max+' '+ad+' '+ca.m+' rp'+ca.rp);})); return bad.join('; ');});
+ok(g==='',g+' '+'every student: Prelim adds the roll call days, Midterm does not');
+await pg.click('.tabs [data-tab="@totalsg"]'); await pg.click('.subtabs [data-tab="totals"]'); await pg.click('[data-term="m"]'); await pg.waitForTimeout(200); await pg.click('table.tt tr.clk'); await pg.waitForTimeout(200);
+ok(/is used. The roll call days below are not counted/.test(await pg.$eval('tr.ttopen + tr .cinote[data-cin="atm"]',e=>e.textContent)),'the record note works with one block');
+ok(errs.length===0,'no page errors '+errs.join('; '));
+console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

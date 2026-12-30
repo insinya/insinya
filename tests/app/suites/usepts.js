@@ -1,0 +1,33 @@
+const {chromium}=require('playwright'); const D=require('../lib').W;
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}});
+const errs=[];pg.on('pageerror',e=>errs.push(e.stack.slice(0,400)));
+await pg.route(/gstatic|googleapis|cdnjs|jsdelivr/,r=>r.abort());
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+// today is in the Final term in the sample data; give the student an exam score there and 10 points today
+const info=await pg.evaluate(()=>{const T=window.__T, F=window.__FDB, t=T.termOf(T.ymdToday()); const s=T.students().filter(x=>!x.dr)[0];
+  F.raw.set('gbi','exF',{t:t,c:'e',n:'Final exam',mx:50,day:T.ymdToday(),b:[],ts:Date.now()}); const ex={id:'exF',mx:50}; const now=Date.now(); const o={day:T.ymdToday(),e:{}}; o.e.a1={sid:s.id,pts:5,ts:now-5000}; o.e.a2={sid:s.id,pts:5,ts:now-4000}; F.raw.merge('awd','u_'+s.id,o);
+  F.raw.merge('config','f',{stRate:1,stAuto:true,gpu:'d',stCapOn:false});
+  if(ex)F.raw.merge('gbs',ex.id,{s:{[s.id]:30}}); return {sid:s.id,name:s.name,t:t,ex:ex&&ex.id,mx:ex&&ex.mx};});
+console.log(JSON.stringify(info)); await pg.waitForTimeout(400);
+const g0=await pg.evaluate(([sid,t])=>{const T=window.__T, s=T.students().find(x=>x.id===sid); return T.gradeOf(s,t).c.e;},[info.sid,info.t]);
+ok(g0&&!g0.sb,'nothing added before points are used ('+JSON.stringify(g0)+')');
+await pg.click('.tabs [data-tab="@totalsg"]'); await pg.waitForTimeout(200); await pg.click('[data-tab="totals"]').catch(()=>{}); await pg.waitForTimeout(200);
+await pg.click(`tr[data-ex="${info.sid}"]`); await pg.waitForTimeout(300);
+await pg.evaluate(()=>{const i=document.getElementById('useamt'); let d=i&&i.closest('details'); while(d){d.open=true; d=d.parentElement&&d.parentElement.closest('details');}}); await pg.waitForTimeout(150);
+await pg.fill('#useamt','5'); await pg.click(`[data-use="${info.sid}"]`); await pg.waitForTimeout(500);
+const t=await pg.evaluate(()=>{const e=document.querySelector('.toast,#toast'); return e?e.innerText:'';}); console.log('toast',t);
+ok(/\+5 on /.test(t),'Use points says it goes onto the exam');
+const g1=await pg.evaluate(([sid,t])=>{const T=window.__T, s=T.students().find(x=>x.id===sid); return T.gradeOf(s,t).c.e;},[info.sid,info.t]);
+ok(g1.sb===5,'the exam now counts +5 ('+JSON.stringify(g1)+')');
+ok(/on the .* exam/.test(await pg.textContent('#app')),'history shows the use went on the exam');
+await pg.fill('#useamt',String(info.mx)); await pg.click(`[data-use="${info.sid}"]`); await pg.waitForTimeout(300);
+const t2=await pg.evaluate(()=>{const e=document.querySelector('.toast,#toast'); return e?e.innerText:'';}); console.log('toast2',t2);
+ok(/Only \d+ points available|Only \+\d+ more fits/.test(t2),'more than available or than fits is refused');
+// remove the use: the exam goes back
+const did=await pg.evaluate(()=>{const b=Array.from(document.querySelectorAll('[data-del]')).find(x=>/Used/.test(x.closest('div').innerText)); return b&&b.getAttribute('data-del');});
+await pg.click(`[data-del="${did}"]`); await pg.waitForTimeout(150); await pg.click(`[data-del="${did}"]`);
+await pg.waitForTimeout(600);
+const g2=await pg.evaluate(([sid,t])=>{const T=window.__T, s=T.students().find(x=>x.id===sid); return T.gradeOf(s,t).c.e;},[info.sid,info.t]);
+ok(!g2.sb,'removing the use takes it off the exam');
+console.log('errors',errs.join('\n')||'none'); console.log(fails?'FAILS '+fails:'ALL PASS'); await b.close();})();

@@ -1,0 +1,30 @@
+const {chromium}=require('playwright'); const D=require('../lib').W;
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}});
+const errs=[]; pg.on('pageerror',e=>errs.push(e.message.slice(0,200)));
+await pg.route(/gstatic|googleapis|cdnjs|jsdelivr/,r=>r.abort());
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+const DATA=()=>pg.evaluate(()=>JSON.parse(JSON.stringify(window.__DATA)));
+await pg.click('.tabs [data-tab="scores"]'); await pg.click('[data-gbt="p"]'); await pg.click('[data-gbo="q1"]'); await pg.waitForTimeout(150);
+const ids=await pg.$$eval('[data-gi]',e=>e.map(x=>x.getAttribute('data-gs')||x.closest('[data-sid]')?.getAttribute('data-sid')||null));
+const S=await pg.evaluate(()=>window.__T.students().filter(s=>s.blk==='BSIT 1A').map(s=>s.id));
+// this device types No. 0 while "the other device" saves No. 5 and 6 on the same quiz
+const sid0=await pg.$eval('[data-gi="0"]',e=>{const r=e.closest('[data-sid],[data-gr],tr'); return r?(r.getAttribute('data-sid')||r.getAttribute('data-gr')||r.outerHTML.slice(0,200)):null;}); console.log('row:',sid0); const before=(await DATA()).gbs.q1.s;
+await pg.focus('[data-gi="0"]'); await pg.keyboard.press('Control+A'); await pg.keyboard.type('1');
+await pg.evaluate(S=>window.__FDB.raw.merge('gbs','q1',{s:{[S[5]]:17,[S[6]]:9}}),S); await pg.waitForTimeout(100);
+await pg.keyboard.type('4'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(200);
+let d=await DATA(); const first=await pg.evaluate(()=>{const e=document.querySelector('[data-gi="0"]'); return e&&e.closest('tr')?e.closest('tr').textContent:'';});
+const ch=Object.keys(d.gbs.q1.s).filter(k=>d.gbs.q1.s[k]!==before[k]); console.log('changed:',JSON.stringify(ch.map(k=>[k,before[k],d.gbs.q1.s[k]]))); const mine=ch.filter(k=>d.gbs.q1.s[k]===14).length;
+ok(mine===1,'my score (14) saved while the other device was saving');
+ok(d.gbs.q1.s[S[5]]===17&&d.gbs.q1.s[S[6]]===9,'the other device\'s scores kept');
+const shown=await pg.$$eval('[data-gi]',e=>e.map(x=>x.value)); ok(shown.includes('17')&&shown.includes('9')&&shown.includes('14'),'all three show on this screen without a reload');
+// roll call: other device marks a student while this one reviews
+await pg.click('.tabs [data-tab="roll"]'); await pg.fill('#rcd','2026-12-16'); await pg.dispatchEvent('#rcd','change'); await pg.click('#rcallgo'); await pg.waitForTimeout(150);
+await pg.click('[data-rcs$="|a"]');
+await pg.evaluate(S=>window.__FDB.raw.merge('att2','bsit-1a',{d:{'20261215':{[S[3]]:'l'}}}),S); await pg.waitForTimeout(100);
+await pg.click('#rcreview'); await pg.click('#rcsave'); await pg.waitForTimeout(250);
+d=await DATA(); const day=d.att2['bsit-1a'].d['20261216']||{};
+ok(Object.values(day).includes('a'),'my roll call saved');
+ok(d.att2['bsit-1a'].d['20261215'][S[3]]==='l','the other device\'s mark on another day kept');
+ok(errs.length===0,'no page errors '+errs.join('; '));
+console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

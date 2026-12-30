@@ -1,0 +1,78 @@
+const {chromium}=require('playwright'); const fs=require('fs'); const JSZip=require(require('../lib').W+'node_modules/jszip/dist/jszip.min.js');
+const D=require('../lib').W, IN=require('../lib').W+'q.docx';
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}});
+const errs=[];pg.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
+await pg.route(/gstatic|googleapis|jsdelivr/,r=>r.abort());
+await pg.route(/cdnjs/,r=>/jszip/.test(r.request().url())?r.fulfill({path:D+'node_modules/jszip/dist/jszip.min.js',contentType:'application/javascript'}):(/qrcode/.test(r.request().url())?r.fulfill({path:D+'node_modules/qrcode-generator/qrcode.js',contentType:'application/javascript'}):r.abort()));
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+const DATA=()=>pg.evaluate(()=>JSON.parse(JSON.stringify(window.__DATA)));
+const toast=()=>pg.evaluate(()=>{const t=document.getElementById('toast')||document.querySelector('.toast'); return t?t.textContent:'';});
+await pg.click('.tabs [data-tab="scores"]'); await pg.waitForTimeout(200);
+let cat='e'; if(await pg.$eval('[data-gba="e"]',e=>e.disabled))cat='q';
+await pg.click(`[data-gba="${cat}"]`); await pg.waitForTimeout(150);
+await pg.fill('#gfn','Finals'); await pg.check('#gfo'); await pg.waitForTimeout(100); await pg.fill('#gfon','50'); await pg.selectOption('#gfok','4');
+await pg.click('#gfsave'); await pg.waitForTimeout(300);
+let d=await DATA(); const iid=Object.keys(d.gbi).find(k=>d.gbi[k].n==='Finals');
+if(!(await pg.$('#qzf'))){await pg.click(`[data-gbo="${iid}"]`); await pg.waitForTimeout(200);}
+ok(!!(await pg.$('#qzf')),'questionnaire picker is on the exam');
+// wrong file
+await pg.setInputFiles('#qzf',{name:'photo.docx',mimeType:'application/octet-stream',buffer:Buffer.from('not a zip at all')}); await pg.waitForTimeout(500);
+ok(/not a Word/.test(await pg.textContent('#app')),'a file that is not Word is explained');
+await pg.focus('#qzf'); await pg.setInputFiles('#qzf',IN); await pg.waitForTimeout(1500);
+const t=await pg.textContent('#app');
+ok(/45 questions/.test(t)&&/A\u2013D/.test(t),'summary: 45 questions, A-D');
+ok(/This exam is set to 50 items; making the sets changes it to 45/.test(t),'says the item count will change');
+ok(/Only 43 of the 45 questions have one choice in bold/.test(t)&&/removed in the sets/.test(t),'explains the bold is not taken as the key');
+ok(!(await pg.$('#qzmk')),'no "use bold" button when bold is not on every question');
+const KEY='BABDCADDDBCBDACDABABACACBDADCBBDBACADBCBABBBC';
+await pg.fill('#qzkey',KEY.slice(0,44)); await pg.click('#qzmake'); await pg.waitForTimeout(200);
+ok(/44 answers; the questionnaire has 45/.test(await toast()),'short key refused');
+await pg.fill('#qzkey',KEY.slice(0,44)+'E'); await pg.click('#qzmake'); await pg.waitForTimeout(200);
+ok(/No\. 45 has no choice E/.test(await toast()),'letter beyond the choices refused');
+await pg.fill('#qzkey',KEY.toLowerCase().replace(/(.{5})/g,'$1 ')); await pg.selectOption('#qzk','4'); await pg.waitForTimeout(100);
+ok((await pg.$eval('#qzkey',e=>e.value)).replace(/\s/g,'').toUpperCase()===KEY,'typed key kept after changing the set count');
+await pg.evaluate(()=>{window.__b64=null; window.__qzSeed=4242;});
+await pg.click('#qzmake'); await pg.waitForFunction(()=>window.__b64,null,{timeout:20000}); await pg.waitForTimeout(400);
+const name=await pg.evaluate(()=>window.__name); ok(name==='Finals - Sets.zip','downloads '+name);
+const zip=await JSZip.loadAsync(Buffer.from(await pg.evaluate(()=>window.__b64),'base64'));
+const files=Object.keys(zip.files).sort(); ok(JSON.stringify(files)===JSON.stringify(['Finals - Answer keys.docx','Finals - Set A.docx','Finals - Set B.docx','Finals - Set C.docx','Finals - Set D.docx']),'zip holds 4 sets and the keys: '+files.join(' | '));
+fs.mkdirSync(D+'qzflow',{recursive:true}); for(const f of files)fs.writeFileSync(D+'qzflow/'+f,await zip.file(f).async('nodebuffer'));
+d=await DATA(); const om=d.gbi[iid].om;
+ok(om.n===45&&om.k===4&&om.c===4&&Number(d.gbi[iid].mx)===45,'exam now 45 items, 4 sets');
+ok(om.qz&&om.qz.ok===KEY&&om.qz.f==='q.docx'&&om.qz.map.A.split(',').length===45&&om.qz.map.E==='','original key and maps saved');
+const keys2=await pg.evaluate(([q,ok])=>window.__T.qzKeysFrom(q,ok,4),[om.qz,KEY]);
+ok(['A','B','C','D'].every(L=>keys2[L]===om.keys[L]&&om.keys[L].length===45),'set keys agree with the map');
+ok(/Downloaded Finals - Sets\.zip/.test(await pg.textContent('#app')),'tells what was downloaded');
+ok(!!(await pg.$('#qzok'))&&!(await pg.$('#omk_A')),'one original key field replaces the per-set fields');
+ok((await pg.textContent('.qzks')).includes(om.keys.B.slice(0,5)),'set keys are shown');
+// change the original key: No. 1 B -> C
+const K2='C'+KEY.slice(1); await pg.fill('#qzok',K2); await pg.click('#omkeys'); await pg.waitForTimeout(250);
+d=await DATA(); const om2=d.gbi[iid].om; const k3=await pg.evaluate(([q,ok])=>window.__T.qzKeysFrom(q,ok,4),[om2.qz,K2]);
+const pos1={}; ['A','B','C','D'].forEach(L=>{pos1[L]=om2.qz.map[L].split(',').findIndex(e=>e.startsWith('0:'));});
+ok(om2.qz.ok===K2&&['A','B','C','D'].every(L=>om2.keys[L]===k3[L]),'changing the original key updates every set');
+ok(['A','B','C','D'].every(L=>{const i=pos1[L]; return om2.keys[L].split('').every((x,j)=>j===i?x!==om.keys[L][j]:x===om.keys[L][j]);}),'only question 1\'s place changes in each set');
+await pg.fill('#qzok',KEY); await pg.click('#omkeys'); await pg.waitForTimeout(200);
+// check sheets: 2 perfect, 1 blank, 1 all-A
+const sids=await pg.evaluate(()=>window.__T.students().slice(0,4).map(s=>s.id));
+await pg.evaluate(([iid,sids])=>{const T=window.__T, it=Object.assign({id:iid},window.__DATA.gbi[iid]); const o=it.om;
+  T.omSave(it,sids[0],'A',o.keys.A.split('')); T.omSave(it,sids[1],'C',o.keys.C.split('')); T.omSave(it,sids[2],'B',Array(45).fill('-')); T.omSave(it,sids[3],'D',Array(45).fill('A'));},[iid,sids]);
+await pg.waitForTimeout(300); d=await DATA();
+ok(d.gbs[iid].s[sids[0]]===45&&d.gbs[iid].s[sids[1]]===45&&d.gbs[iid].s[sids[2]]===0,'perfect sheets score 45, blank 0');
+await pg.click('.tabs [data-tab="scores"]'); await pg.waitForTimeout(100); if(await pg.$(`[data-gbo="${iid}"]`)){await pg.click(`[data-gbo="${iid}"]`);} await pg.waitForTimeout(250);
+const ta=await pg.textContent('#app');
+ok(/by the numbers and letters of your original questionnaire/.test(ta),'analysis is by the original questions');
+const rows=await pg.$$eval('table.oma tbody tr',tr=>tr.map(r=>[...r.children].map(c=>c.textContent))); console.log('ROWS',JSON.stringify(rows.slice(0,4)));
+ok(rows.length===45&&rows.every((r,i)=>r[0]===String(i+1)&&r[1]===KEY[i]),'each row shows the original number and its key');
+// expected: all-A student right where original key... map back
+const exp=await pg.evaluate(([iid,KEY])=>{const o=window.__DATA.gbi[iid].om; const back=window.__T.qzBack(o,Array(45).fill('A').join(''),'D'); return back;},[iid,KEY]);
+const want=rows.map((r,i)=>{const n=2+(exp[i]===KEY[i]?1:0); return Math.round(n/4*100)+'%';});
+ok(rows.every((r,i)=>r[2]===want[i]),'"Got it" matches when answers are turned back to the original');
+const cnt0=rows[0][3].split(' \u00b7 ').map(Number); ok(cnt0.reduce((a,b)=>a+b,0)===4&&cnt0[4]===1,'answer counts per original letter add up (with one blank)');
+ok(await pg.$eval('#qzmake',e=>e.disabled).catch(()=>true),'cannot make new sets once sheets are checked');
+// stop using
+await pg.click('#qzdrop'); await pg.waitForTimeout(200); d=await DATA();
+ok(!d.gbi[iid].om.qz&&!!(await pg.$('#omk_A')),'"type each set\'s key myself" goes back to per-set keys');
+ok(!/original questionnaire/.test(await pg.textContent('#app')),'analysis back to printed numbers');
+ok(errs.length===0,'no page errors '+errs.join('\n'));
+console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

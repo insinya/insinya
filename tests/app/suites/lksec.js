@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'); const D=require('../lib').W;
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}});
+const errs=[]; pg.on('pageerror',e=>errs.push(e.message.slice(0,200)));
+await pg.route(/gstatic|googleapis|jsdelivr|cdnjs/,r=>r.abort());
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+const r=await pg.evaluate(async()=>{const T=window.__T; T.cfgDel('sec'); const F=window.__FDB, m=F.raw.merge; F.raw.merge=(c,id,o)=>c==='config'?Promise.reject({code:'unavailable'}):m(c,id,o);
+  let a; try{await T.lkReady(); a='resolved';}catch(e){a='rejected '+e.message;} const left=T.cfg().sec; F.raw.merge=m;
+  let b2; try{await T.lkReady(); b2='resolved';}catch(e){b2='rejected';} return {a,left:left||null,b2,sec:T.cfg().sec||null,saved:(window.__DATA.config.f||{}).sec||null};});
+ok(/rejected nosec/.test(r.a)&&!r.left,'a lookup key that could not be saved is not used ('+r.a+')');
+ok(r.b2==='resolved'&&r.sec&&r.sec===r.saved,'next try saves it and uses the saved key');
+await pg.evaluate(()=>window.__T.lkFail(Object.assign(new Error('nosec'),{code:'unavailable'}))); 
+ok(/Could not save the lookup key \(unavailable\)/.test(await pg.textContent('#toast')),'the teacher is told why no codes were made');
+ok(errs.length===0,'no page errors '+errs.join('; '));
+console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

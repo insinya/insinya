@@ -1,0 +1,20 @@
+// Stamp points counted in class participation: full marks per term default to the block's best student;
+// a set full mark replaces that, and a student is never above full marks.
+const {chromium}=require('playwright'); const D=require('../lib').W; let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+await pg.route(/gstatic|googleapis|cdnjs|jsdelivr/,r=>r.abort());
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+const T=(f,a)=>pg.evaluate(f,a);
+await T(()=>window.__FDB.raw.merge('config','f',{gpu:'p'})); await pg.waitForTimeout(300);
+const r1=await T(()=>{const S=window.__T.students().filter(s=>s.blk==='BSIT 1A'); return S.map(s=>{const o=window.__T.gradeOf(s,'f').c.o; return [o.pts,o.pm];});});
+const pm=r1[0][1], best=Math.max(...r1.map(x=>x[0]));
+ok(pm>0&&pm===best&&r1.every(x=>x[1]===pm),'points only: full marks = the best student of the block this term ('+pm+')');
+ok(r1.some(x=>x[0]===pm),'that student has full marks');
+await T(()=>window.__FDB.raw.merge('config','f',{gpm:{p:0,m:0,s:0,f:3}})); await pg.waitForTimeout(300);
+const r2=await T(()=>{const S=window.__T.students().filter(s=>s.blk==='BSIT 1A'); return S.map(s=>{const o=window.__T.gradeOf(s,'f').c.o; return [o.pts,o.pm,o.got,o.max];});});
+ok(r2.every(x=>x[1]===3&&x[0]<=3&&x[2]<=x[3]),'full marks set to 3: nobody above 3 ('+JSON.stringify(r2.slice(0,4))+')');
+await T(()=>window.__FDB.raw.merge('config','f',{gpu:'b'})); await pg.waitForTimeout(300);
+const r3=await T(()=>{const s=window.__T.students()[0]; const o=window.__T.gradeOf(s,'f').c.o; return o;});
+ok(r3.max===3+r3.cd&&r3.got===r3.pts+r3.days,'days and points: both parts added ('+r3.got+' / '+r3.max+')');
+ok(errs.length===0,'no page errors '+errs.join('; '));
+console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

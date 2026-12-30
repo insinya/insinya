@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'); const D=require('../lib').W;
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:430,height:900}});
+const errs=[]; pg.on('pageerror',e=>errs.push(e.message.slice(0,200)));
+await pg.route(/gstatic|googleapis|cdnjs|jsdelivr/,r=>r.abort());
+await pg.goto('file://'+D+'preview.html?terms&gb'); await pg.waitForTimeout(1500);
+await pg.click('.tabs [data-tab="scores"]'); await pg.click('[data-gbt="p"]'); await pg.click('[data-gbo="q1"]'); await pg.waitForTimeout(150);
+await pg.evaluate(()=>{const F=window.__FDB; F.__m=F.raw.merge; F.raw.merge=()=>Promise.reject({code:'permission-denied'});});
+await pg.fill('[data-gi="0"]','11'); await pg.press('[data-gi="0"]','Enter'); await pg.waitForTimeout(300);
+const t1=await pg.textContent('#gbsync'); ok(/NOT saved \(permission-denied\)/.test(t1)&&await pg.$eval('#gbsync',e=>e.className==='syncbad'),'refused save stays shown on the sheet: '+t1);
+ok(/Sign in with/.test(await pg.textContent('#toast')),'message says to sign in');
+await pg.fill('[data-gi="1"]','12'); await pg.press('[data-gi="1"]','Enter'); await pg.waitForTimeout(200);
+ok(/NOT saved/.test(await pg.textContent('#gbsync')),'still shown while saves keep failing');
+await pg.evaluate(()=>{const F=window.__FDB; F.raw.merge=F.__m;});
+await pg.fill('[data-gi="1"]','13'); await pg.press('[data-gi="1"]','Enter'); await pg.waitForTimeout(300);
+ok(/All scores saved/.test(await pg.textContent('#gbsync')),'cleared once a save goes through');
+ok(errs.length===0,'no page errors '+errs.join('; '));
+console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();
