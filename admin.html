@@ -249,7 +249,7 @@ tr.drp td{opacity:.6}
 .drow button{background:transparent;color:#DCE3EA;border:1px solid #3B4753;border-radius:8px;padding:8px 12px;font-size:14px}
 .drow button.on{color:#fff}.drow button.on.dka{background:#8E2A1F;border-color:#8E2A1F}.drow button.on.dkx{background:#3B4753;border-color:#3B4753}.drow button.on.dkp{background:#17503F;border-color:#17503F}
 .dendb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dendb button{border-radius:12px;padding:13px 20px;font-size:16px;border:1px solid #3B4753;background:transparent;color:#F2F5F8}.dendb button.pri{background:#5CC29C;border-color:#5CC29C;color:#04231F;font-weight:600}
-#scfoc{display:flex;align-items:center;gap:8px;padding:4px 14px;background:#111;font-size:12px}#scfoc input{flex:1;accent-color:#5CC29C}
+#scfoc{display:flex;align-items:center;gap:8px;padding:4px 14px;background:#111;font-size:12px;color:#C6D0DA;flex-wrap:wrap}#scfoc input{flex:1;min-width:120px;accent-color:#5CC29C}#scfoc label,#scfoc span{display:inline;margin:0;color:#C6D0DA;font-size:12px;font-weight:600}#scfoc button,#dfoot button[data-fauto]{background:transparent;color:#C6D0DA;border:1px solid #3B4753;border-radius:6px;padding:4px 10px;font-size:12px}#scfoc button.on,#dfoot button.on{background:#17503F;border-color:#2FA37A;color:#fff}#scfoc input.af,#dfoot input.af{opacity:.4}
 @media (max-width:800px){#scanov.door.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 42% auto minmax(0,1fr);grid-template-areas:"h" "v" "f" "s"}.dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #scanov.omr .vid{flex-basis:52%}
 #scanov .omtb{display:none;gap:6px;padding:7px 12px;background:#121921;border-bottom:1px solid #263039}
@@ -1401,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-30 v94', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-30 v95', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -3635,11 +3635,11 @@ function scFocusCan(){var c=SC.caps||{}; return !!(c.focusDistance&&c.focusDista
 function scFocusHtml(id){
   var v=document.getElementById('scvid'), c=SC.caps||{}, f=c.focusDistance||{}, info=esc(SC.camName||'Camera')+(v&&v.videoWidth?' \u00b7 '+v.videoWidth+'\u00d7'+v.videoHeight:'')+(SC.afOn?' \u00b7 autofocus on':'');
   if(!scFocusCan())return '<span>'+info+'</span>';
-  return '<span>'+info+'</span><label for="'+id+'" style="margin-left:auto">Focus</label><span aria-hidden="true">near</span><input type="range" id="'+id+'" min="'+f.min+'" max="'+f.max+'" step="'+(f.step||((f.max-f.min)/50))+'" value="'+(SC.focusV!=null?SC.focusV:f.min)+'"><span aria-hidden="true">far</span><button type="button" data-fauto="1">Auto</button>';
+  return '<span>'+info+'</span><label for="'+id+'" style="margin-left:auto">Focus</label><span aria-hidden="true">near</span><input type="range" id="'+id+'" min="'+f.min+'" max="'+f.max+'" step="'+(f.step||((f.max-f.min)/50))+'" value="'+(SC.focusV!=null?SC.focusV:(f.min+f.max)/2)+'"'+(SC.afOn?' class="af" title="Autofocus is on. Move the slider to focus by hand."':'')+'><span aria-hidden="true">far</span><button type="button" data-fauto="1"'+(SC.afOn?' class="on" aria-pressed="true">Auto: on':' aria-pressed="false">Auto')+'</button>';
 }
 function scFocusBind(root){
   if(!root)return; var r=root.querySelector('input[type=range]'), a=root.querySelector('[data-fauto]');
-  if(r)r.oninput=function(){SC.focusV=Number(r.value); if(SC.track)SC.track.applyConstraints({advanced:[{focusMode:'manual',focusDistance:SC.focusV}]}).then(function(){SC.afOn=false;}).catch(function(){});};
+  if(r)r.oninput=function(){SC.focusV=Number(r.value); if(SC.track)SC.track.applyConstraints({advanced:[{focusMode:'manual',focusDistance:SC.focusV}]}).then(function(){var was=SC.afOn; SC.afOn=false; if(was){r.classList.remove('af'); r.removeAttribute('title'); if(a){a.classList.remove('on'); a.setAttribute('aria-pressed','false'); a.textContent='Auto';}}}).catch(function(){});};
   if(a)a.onclick=function(){SC.focusV=null; if(SC.track)SC.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).then(function(){SC.afOn=true; scFocusUI();}).catch(function(){});};
 }
 function scFocusUI(){
@@ -7662,6 +7662,8 @@ function uiConn(){
     lab:off?(PST.ok===false?'Offline, and this browser is not keeping an offline copy: reconnect before closing the page':'Offline: changes stay on this device and upload when you reconnect'):(up?'Online: uploading changes':'Online: all changes saved'), warn:PST.ok===false};
 }
 /* the switch-style status pill: sun on the right when online, moon among clouds on the left when offline */
+/* v95: refresh only the Online/Saving switch (no full redraw) */
+function uiPill(){var sb=$('#sunb'); if(!sb)return; sb.outerHTML=uiSwitch(); var n=$('#sunb'); if(n)n.onclick=function(){toast(n.getAttribute('aria-label'));};}
 function uiSwitch(){
   var c=uiConn(), off=c.st==='off';
   var sun='<svg class="kn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F5C542"/><circle cx="12" cy="12" r="10" fill="none" stroke="#FFE08A" stroke-width="1.5" opacity=".7"/></svg>';
@@ -8692,8 +8694,12 @@ function init(){
       AW.legOk=true; awRebuild(); if(!AW.mig){render(); awMaybeMigrate();}
     },function(e){AW.legOk=true; awRebuild(); onErr(e);},true);
     db.raw.listen('awd',function(rows){
+      var was=AW.dayOk?AW.daySig:null;
       awFromDay(rows); PEND.awd=rows.some(function(r){return r.pending;});
-      AW.dayOk=true; awRebuild(); if(!AW.mig){render(); awMaybeMigrate();}
+      /* v95: what the screen shows of stamps; when only "saving" turned into "saved", nothing on the list changed */
+      AW.daySig=AW.day.map(function(a){return a.id+'|'+a.sid+'|'+a.pts+'|'+a.ts+'|'+(a.adj?1:0)+(a.rw?1:0);}).sort().join(',');
+      AW.dayOk=true; awRebuild();
+      if(!AW.mig){if(was!==null&&was===AW.daySig&&!$('#devc'))uiPill(); else render(); awMaybeMigrate();}
     },function(e){AW.dayOk=true; if(e&&e.code==='permission-denied')AW.legacyOnly=true; awRebuild(); render();});
     db.collection('log').recent(LOG_LIVE,function(sn){
       LOG=sn.docs.map(function(d){var o=d.data()||{};return {id:d.id,ts:Number(o.ts)||0,k:o.k||'',t:o.t||'',sid:o.sid||''};});
