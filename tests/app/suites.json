@@ -1164,5 +1164,18 @@
   "mustCount": 1,
   "needs": "",
   "timeout": 900
+ },
+ {
+  "name": "tap-after-typing",
+  "tier": "quick",
+  "file": "tap-after-typing.js",
+  "args": [],
+  "env": "",
+  "min": 9,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 400,
+  "browsers": true
  }
 ]
