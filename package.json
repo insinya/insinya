@@ -7,13 +7,17 @@
     "test:guard": "node tests/guard.js",
     "test:browsers": "playwright test",
     "test:rules": "firebase emulators:exec --only firestore --project demo-insinya \"node --test tests/rules/rules.test.js tests/rules/twodevices.test.js\"",
-    "test": "npm run test:guard && npm run test:browsers && npm run test:rules"
+    "test": "npm run test:guard && npm run test:app:quick && npm run test:browsers && npm run test:rules",
+    "test:app:quick": "node tests/app/run.js quick",
+    "test:app:full": "node tests/app/run.js full",
+    "test:app:stress": "node tests/app/run.js stress"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@firebase/rules-unit-testing": "^3.0.4",
     "@playwright/test": "1.63.0",
     "firebase": "^10.14.1",
-    "firebase-tools": "^13.29.0"
+    "firebase-tools": "^13.29.0",
+    "playwright": "1.63.0"
   }
 }
