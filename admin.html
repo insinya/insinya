@@ -1363,7 +1363,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-29 v87', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-30 v91', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -1548,6 +1548,7 @@ function awRef(id){return {id:id,delete:function(){return awDel(id);}};}
 /* ---- moving old records into day records, checked before anything old is deleted ---- */
 function awMigrate(force){
   if(!db||AW.mig||AW.legacyOnly||!AW.legOk||!AW.dayOk||!AW.leg.length)return Promise.resolve(null);
+  if(bulkBusy())return Promise.resolve(null);   /* v89: never while a restore or a semester close is writing */
   if(!force&&Date.now()-AW.migAt<10*60000)return Promise.resolve(null);
   if(navigator.onLine===false)return Promise.resolve(null);
   AW.mig=true; AW.migAt=Date.now();
@@ -2007,7 +2008,7 @@ function exportStudents(pub,quiet){
       save('student-data.zip',blob);
     });
   }).catch(function(e){
-    var m=(e&&e.message)||'', c=(e&&e.code)||''; if(quiet)apFail=Date.now();
+    var m=(e&&e.message)||'', c=(e&&e.code)||''; if(quiet){apFail=Date.now(); apErr=String(c||m||'error').replace(/^auth\//,'').slice(0,60); apErrAt=apFail; busy=false; render(); return;}
     if(m==='nosec')toast('Could not save the lookup key ('+(c||'error')+'), so nothing was published. Check the connection and sign-in, then try again.');
     else if(m==='nopub')toast('Publishing is not set up yet. Add the public Firebase project values first.');
     else if(m==='wrongacct')toast('Sign in with '+FB_EMAIL+' to publish.');
@@ -2035,7 +2036,7 @@ function exportCodes(){
 function loaderHtml(){
   if(/PASTE/.test(PUB_CONFIG.apiKey+PUB_CONFIG.projectId))return lookupHtml();
   var P=JSON.stringify({apiKey:PUB_CONFIG.apiKey,projectId:PUB_CONFIG.projectId}), F=JSON.stringify(lookupHtml()).replace(/<\//g,'<\\/');
-  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Insinya</title>'+
+  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Insinya</title><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACG0lEQVRYhe2XS2sTURiGn+90TNowEwiaCNYLbpQqpRpwEYqQrRs3JUSJLu3GH+AfULxs/QelGMuIC8FNoJCNCy20seqiSkWK4KVqNdNaYy7HRdOkUpGZTJp0kXc1M2fme5/DvDPnfMJWJZOGNRjLaPRFEUaAGKDwpxrwGSgIOlt8/+Ue+Xxlc1A2D8zL6SHRtQfACZ+G/5fmFcKYM2kvNADq5k+AyI6aN7UCJJxJe0FIJg3rYPT5js98u144JU4b1qHoJbR3cyuoMffUCCj56/qSo9DaVYnhcFBnDDRpr+YA186sM7S3zOiBRp64OzvAjach1zU0klZAvBUAQSPNDDO9FODmM/fmdcUVsK8VgG2VYmWOhqteH4sZfr7zr+vCo8VA4zx1vMTtmZDbDAAoo1VzgDcrBndmBvyU8P2X862uA7T8Ch6/DVDynLk2AET6NUfCVWIhzWGryvdfisUffZ0DuD66xnC0wrHIxvQLy4YvAM8ZuDptMp4zWzb0DdBu9QB6AD2AXQFQ66J/TQHLXQT4aACzwDk3d5sBzcPzRfqN5pbn1tlVVsuK8ZzJu6LnNWHOQMsUol0B/CwLV3LWP8c+rHmPk2i5v9GYDEYLCCc9V/CneadEXJHPVxDG6u1SZyR8Q6kUtl1VAPVGMQG87ID9PKISzsTUa7Z2xwCkUn3hoM5o5AJwCtjfpvb8EzAnWrLF3zqLbTc2c38ACl2brZqZmHgAAAAASUVORK5CYII="><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 112 112%22%3E%3Crect width=%22112%22 height=%22112%22 rx=%2226%22 fill=%22%230D5C55%22/%3E%3Cg fill=%22%23F5C542%22 transform=%22translate(37.95 13.25) scale(0.95)%22%3E%3Cpath d=%22M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z%22/%3E%3Crect x=%2213.2%22 y=%224%22 width=%224%22 height=%2228%22 rx=%221%22/%3E%3Cpath d=%22M17.2 4 H34 L28 11 L34 18 H17.2 Z%22/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAAEkElEQVR4nO3cT4iUdRzH8eeZmZ1xZnyezfyTS+6MsB0UZTEkEIogD4kGgYe9xObB6Bh06hBdQ+giFoJehIq6BR3E6NAlQyIhW4KUSC+bq7FG0bPrTjvz/KaDFubuR8Z5fuNv9ve8X7dhHh6+z8N7Zp7f7sMTRtNTAbCagusBMLyIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QAONCLz2mSrVuoGQWCC4PxsaVvcnRhNrez80m+lT69UrOzKuTzGcfyFhWefbP/38tWdwcx86ektnex7nk2K712sZt/PkMjjz8pY/X9fEoUwKBe72Xe7sBwe+SKav+3PKfXnSNxqm/Dol9Hl34uuB7GJOOx453zt619HXE9hGXFY8MH31Q9/Wud6CvuII6uz1yrHvqu5nmIgiCOTmfnSG1+tNxYuZ4cRcfRvNilOn4uWLCyBhxRx9Mm/hetKPh/b4Hi5cF2JOPrRagc3Fv0/df4f4SBEle4nL/21uWZcDzJYxNGnRmQ+PphUvf7fFHH0b8+Wzon9SSF0PcfAEEcmL08sv/XMbddTDApxZPXm3qUju/52PcVAEIcF7z63+Py2dg8brjHEYcFIoXvmQLLjcd/+Vkocdqwvdz86lHi2uCUOa/xb3Hp0KBlcT4qpsbAkLYTB0d2tkz94cm8HcQRBEJyaqV6Y41Tcj58VSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBKY9xmO79t4umXt00bk0e4/j8avnel1f/LP54y/MnbfQnjKanXM/gwNa6qfzbw9xC2LZx67l/cnrL9c0cPHolO84RJOKARByQcnrNsdLWumlGpjGaXk8KF+Z8e4p5f3IXR7kYjNVNM06bcdqMTSNOt8dm4rG0PnL3McTvX6oSxx0+xzFaMc3YbI9NI06b8d0gxiPj8VO87PIqjp0b01d2tJqjphmnjchUS54+k/xR8SqOyU2d1ydbrqfwB6sVSMQBiTggeXXNcfZa+dsbG1Z9a9emzpkDySOfaG3zKo7FdrjYXn2dunEd35EPjVMGiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QDWnH5xYUPFqHfjcrfH/Rx+annP5s4DNnj7m/ovfxQffsC1x5849o21n6jJOHo3HqXjUfqADeKRXjtb6/hZgUQckIgDkj/XHJ/9XIl6vurM4tZSXj5RYTQ95XoGDKm8fAjQB+KARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKA9A8OLsObvURpTgAAAABJRU5ErkJggg=="><meta name="theme-color" content="#0F5C55">'+
     '<style>body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#EDEAE2;color:#16202E}p{max-width:460px;margin:48px auto;padding:0 16px}@media (prefers-color-scheme:dark){body{background:#0E1318;color:#E6EBF0}}</style></head>\n'+
     '<body><p id="ld">Loading\u2026</p>\n<script>/*CLASS-STATUS-LOADER v2*/\n(function(){var P='+P+', done=false;\n'+
     /* a full copy of the page travels inside this file, so it always opens; the newest published page is used when it can be read */
@@ -2367,7 +2368,9 @@ function findDateCol(hs){
 }
 function dateText(v){
   if(typeof v==='number'&&v>20000){try{return new Date(Math.round((v-25569)*86400000)).toISOString().slice(0,10);}catch(e){return '';}}
-  return String(v==null?'':v).slice(0,10);
+  var t=String(v==null?'':v).trim(), m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/.exec(t);
+  if(m)return m[3]+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);   /* v90: Excel's M/D/YYYY text */
+  return t.slice(0,10);
 }
 function matchStudent(text,ros){
   var s=String(text==null?'':text).trim(); if(!s)return null;
@@ -2390,7 +2393,7 @@ function parseSheets(sheets,ros){
   sheets.forEach(function(sh){
     var a=sh.aoa; if(!a||!a.length)return;
     var hs=a[0], ix=findCol(hs,'_index'), dc=findDateCol(hs);
-    if(ix>=0&&dc>=0){for(var r=1;r<a.length;r++){parents[(sh.f||0)+'#'+String(a[r][ix])]=dateText(a[r][dc]);}}
+    if(ix>=0&&dc>=0){for(var r=1;r<a.length;r++){parents[(sh.f||0)+'#'+String(a[r][ix]).trim()]=dateText(a[r][dc]);}}
   });
   sheets.forEach(function(sh){
     var a=sh.aoa; if(!a||!a.length)return;
@@ -2402,7 +2405,7 @@ function parseSheets(sheets,ros){
       if(raw===''||raw==null||!(p>0))continue;
       var id=matchStudent(raw,ros);
       if(!id){var tx=String(raw).trim(); if(!seen[tx]){seen[tx]=1;un.push(tx);} continue;}
-      var d=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi])]||''):'';
+      var d=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi]).trim()]||''):'';
       var q2=tot[id]||(tot[id]=[0,0]); q2[0]++; q2[1]+=p; cnt++;
       var n8s=/^\d{4}-\d{2}-\d{2}$/.test(d)?Number(d.replace(/-/g,'')):0;
       (stamps[id]||(stamps[id]=[])).push(n8s+':'+p);
@@ -2418,7 +2421,7 @@ function parseSheets(sheets,ros){
       var raw=a[r][sc]; if(raw===''||raw==null)continue;
       var id=matchStudent(raw,ros);
       if(!id){var tx=String(raw).trim(); if(!seen[tx]){seen[tx]=1;un.push(tx);} continue;}
-      var dt=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi])]||''):'';
+      var dt=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi]).trim()]||''):'';
       if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))continue;
       var n8=Number(dt.replace(/-/g,'')), arr=part[id]||(part[id]=[]);
       if(arr.indexOf(n8)<0)arr.push(n8); pcnt++;
@@ -2435,7 +2438,7 @@ function parseSheets(sheets,ros){
       if(raw===''||raw==null||!(p>0))continue;
       var id=matchStudent(raw,ros);
       if(!id){var tx=String(raw).trim(); if(!seen[tx]){seen[tx]=1;un.push(tx);} continue;}
-      var d=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi])]||''):'';
+      var d=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi]).trim()]||''):'';
       used[id]=Math.round(((used[id]||0)+p)*100)/100; ucnt++;
       var n8u=/^\d{4}-\d{2}-\d{2}$/.test(d)?Number(d.replace(/-/g,'')):0;
       (uses[id]||(uses[id]=[])).push(n8u+':'+p);
@@ -2455,7 +2458,7 @@ function parseSheets(sheets,ros){
       if(!isP&&!(sp>0)&&!(up>0))continue;
       var id=matchStudent(raw,ros);
       if(!id){var tx=String(raw).trim(); if(!seen[tx]){seen[tx]=1;un.push(tx);} continue;}
-      var d=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi])]||''):'', ok=/^\d{4}-\d{2}-\d{2}$/.test(d), n8=ok?Number(d.replace(/-/g,'')):0;
+      var d=pi>=0?(parents[(sh.f||0)+'#'+String(a[r][pi]).trim()]||''):'', ok=/^\d{4}-\d{2}-\d{2}$/.test(d), n8=ok?Number(d.replace(/-/g,'')):0;
       if(isP&&ok){var arr=part[id]||(part[id]=[]); if(arr.indexOf(n8)<0)arr.push(n8); pcnt++;}
       if(sp>0){var q3=tot[id]||(tot[id]=[0,0]); q3[0]++; q3[1]+=sp; cnt++; (stamps[id]||(stamps[id]=[])).push(n8+':'+sp);}
       if(up>0){used[id]=Math.round(((used[id]||0)+up)*100)/100; ucnt++; (uses[id]||(uses[id]=[])).push(n8+':'+up);}
@@ -2467,10 +2470,10 @@ function parseSheets(sheets,ros){
   Object.keys(stamps).forEach(function(k){stamps[k].sort(function(x,y){return parseInt(x,10)-parseInt(y,10);});});
   return {tot:tot,cnt:cnt,un:un,part:part,pcnt:pcnt,stamps:stamps,used:used,uses:uses,ucnt:ucnt};
 }
-function titleCase(t){return String(t).toLowerCase().replace(/(^|[\s\-,.])([a-z\u00f1])/g,function(m,a,b){return a+b.toUpperCase();});}
+function titleCase(t){return String(t).toLowerCase().replace(/(^|[\s\-,.])([a-z\u00e0-\u00f6\u00f8-\u00ff])/g,function(m,a,b){return a+b.toUpperCase();});}
 function blockFromName(fn){
   var m=/([A-Za-z]{2,6})[-_ ]*block[-_ ]*(\d+)/i.exec(fn);
-  return m?m[1].toUpperCase()+' Block '+m[2]:String(fn).replace(/\.[^.]+$/,'');
+  return m?m[1].toUpperCase()+' Block '+m[2]:String(fn).replace(/\.[^.]+$/,'').replace(/(\s*\(\d{1,3}\)|\s*-\s*copy(\s*\(\d{1,3}\))?|\s+copy)+$/i,'').trim();   /* v91: "BSIT 1A (1)", "BSIT 1A - Copy" */
 }
 function parseGrade(aoa){
   var out=[], seen={};
@@ -2751,12 +2754,13 @@ function addPreview2(n){
   moves.forEach(function(m){var cur=roster[m[0]].blk||'', p={}; if(!hasTl(m[0]))p['0']=cur; p[today]=m[1]; enrWrite(m[0],p,cur); logEv('roster',roster[m[0]].name+' moves from '+(cur||'no block')+' to '+m[1]+' from '+dayStr(today)+' (grade sheet import)',m[0]);});
   if(!jobs.length){pv=null;toast((moves.length?moves.length+' student'+(moves.length===1?'':'s')+' moved to their new block from today':'No new students')+extra);render();return;}
   var done=0, chain=Promise.resolve();
-  jobs.forEach(function(j){
+  /* v91: saved in groups of up to 400 (one trip to the server each), not one by one */
+  for(var gi=0;gi<jobs.length;gi+=400)(function(grp){
     chain=chain.then(function(){
-      var ref=db.doc(j.path); var w=j.set?ref.set(j.set):ref.update(j.upd);
-      return w.then(function(){done++; if(done%10===0||done===jobs.length)pvMsg('Saved '+done+' of '+jobs.length+'… keep this page open');});
+      var bt=db.batch(); grp.forEach(function(j){bt.set(db.doc(j.path),j.set);});
+      return bt.commit().then(function(){done+=grp.length; pvMsg('Saved '+done+' of '+jobs.length+'\u2026 keep this page open');});
     });
-  });
+  })(jobs.slice(gi,gi+400));
   chain.then(function(){return saveHi(hiN);}).then(function(){pv=null; PVM='';logEv('roster','Saved '+jobs.length+' student change'+(jobs.length===1?'':'s')+' from the preview');toast('Done: '+jobs.length+' added'+(moves.length?', '+moves.length+' moved to their new block from today':'')+extra);render();})
        .catch(function(e){pvMsg('Stopped after '+done+' ('+((e&&e.code)||'error')+'). You can run the import again; finished students are skipped.');});
 }
@@ -2840,7 +2844,7 @@ function snapTake(label,kind){
   }).then(function(){snapBusy=false;return snapRefresh();},function(e){snapBusy=false;throw e;});
 }
 function snapAuto(){
-  if(snapTried||!db||!config.abk||!loaded.config||!loaded.roster)return;
+  if(snapTried||!db||!config.abk||!loaded.config||!loaded.roster||bulkBusy())return;
   if(!Object.keys(roster).length)return;
   var iv=Math.max(1,Number(config.abkd)||1)*86400000;
   if(Date.now()-(Number(config.snapAt)||0)<iv)return;
@@ -3092,7 +3096,9 @@ function pubList(){
 }
 function pubStatusLine(){
   var n=pubChanges();
-  return '<p class="mute" style="margin:8px 0"><b>'+(config.pub?'Last published: '+esc(fmt(config.pub))+'.':'Not published from this page yet.')+'</b>'+(config.pub?' '+n+(pubMore()?'+':'')+' change'+(n===1?'':'s')+' since then.':'')+'</p>';
+  var aps=apStatus();
+  return '<p class="mute" style="margin:8px 0"><b>'+(config.pub?'Last published: '+esc(fmt(config.pub))+'.':'Not published from this page yet.')+'</b>'+(config.pub?' '+n+(pubMore()?'+':'')+' change'+(n===1?'':'s')+' since then.':'')+'</p>'+
+    (aps?'<p class="mute" id="apstat" style="margin:0 0 8px'+(apErr&&Date.now()-apErrAt<600000?';color:var(--bad)':'')+'">'+esc(aps)+'</p>':'');
 }
 
 /* ---------- roll call: calling names one by one ---------- */
@@ -3128,8 +3134,10 @@ function attBuild(){
   });
   attSum=m; attLoaded=att2Loaded&&attLegLoaded;
 }
+/* v89: a restore or a semester close rewrites whole collections; automatic jobs wait until it is done */
+function bulkBusy(){return !!(bkRun||termBusy);}
 function attMigrate(){
-  if(attMigBusy||!db||!att2Loaded||!attLegLoaded||navigator.onLine===false||Date.now()-attMigAt<60000)return;
+  if(attMigBusy||!db||!att2Loaded||!attLegLoaded||navigator.onLine===false||Date.now()-attMigAt<60000||bulkBusy())return;
   var need=Object.keys(attLegacy).filter(function(k){var l=attLegacy[k]; return l&&l.days&&Object.keys(l.days).length&&!(att2[k]&&att2[k].mig);});
   if(!need.length)return;
   attMigBusy=true; attMigAt=Date.now();
@@ -7124,10 +7132,30 @@ function pubSilent(){
   try{var app; try{app=firebase.app('pub');}catch(e){app=firebase.initializeApp(PUB_CONFIG,'pub');}
     var un=app.auth().onAuthStateChanged(function(u){un(); if(u&&String(u.email||'').toLowerCase()===String(FB_EMAIL).toLowerCase()){pubApp=app; render();}});}catch(e){}
 }
+/* v88: due = 2 minutes after the first change not yet published. Checked every 15 seconds, at each redraw, and when the
+   tab comes back to the front, because a browser slows or stops timers in tabs that are out of sight. */
+var apDue=0, apErr='', apErrAt=0, apLast=0;
 function autoPubTick(){
-  if(!apOn()||!pubReady()||!pubApp||busy||navigator.onLine===false||apT)return;
-  if(Date.now()-apFail<600000||!pubChanges())return;
-  apT=setTimeout(function(){apT=null; if(apOn()&&pubApp&&!busy&&pubChanges()&&navigator.onLine!==false)exportStudents(true,true);},120000);
+  if(!apOn()||!pubReady()||!pubApp||busy||bulkBusy()){apT=apDue||null; return;}
+  if(!pubChanges()){apDue=0; apT=null; return;}
+  if(!apDue)apDue=Date.now()+120000;
+  apT=apDue;
+  if(navigator.onLine===false||Date.now()-apFail<600000||Date.now()<apDue)return;
+  apDue=0; apT=null; exportStudents(true,true);
+}
+setInterval(function(){autoPubTick(); var e=document.getElementById('apstat'); if(e){var t=apStatus(); if(t&&e.textContent!==t)e.textContent=t;}},15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)autoPubTick();});
+addEventListener('focus',function(){autoPubTick();});
+addEventListener('online',function(){autoPubTick();});
+/* what publishing by itself is doing, in words, for the Cards & lookup screen */
+function apStatus(){
+  if(!apOn()||!pubReady())return '';
+  if(!pubApp)return 'Publishing by itself starts after you tap Publish to students once on this device.';
+  if(apErr&&Date.now()-apErrAt<600000)return 'Publishing by itself could not finish at '+fmt(apErrAt)+' ('+apErr+'). It tries again at '+fmt(apErrAt+600000)+', or tap Publish to students now.';
+  if(busy)return 'Publishing\u2026';
+  if(pubChanges()&&apDue){var m=Math.max(0,Math.ceil((apDue-Date.now())/60000)); return navigator.onLine===false?'Publishing by itself waits for the internet.':'Publishing by itself '+(m<=0?'now':'in about '+m+' minute'+(m===1?'':'s'))+', while this page stays open.';}
+  if(apLast)return 'Published by itself at '+fmt(apLast)+'.';
+  return '';
 }
 
 /* ---------- fix tab: data check and manual class participation ---------- */
@@ -7350,7 +7378,8 @@ function doRestore(){
       return j().then(function(){done++; if(done%25===0)toast('Restoring '+Math.round(done*100/jobs.length)+'%'); return worker();});
     }
     return Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
-  }).then(function(){var at0=bkPending?bkPending.at:0; bkPending=null; logEv('backup','Restored a backup'+(at0?' made '+fmt(at0):'')); toast('Backup restored');}).catch(function(){toast('Restore stopped partway. Run it again with the same file.');}).then(function(){bkRun=false;render();});
+  }).then(function(){var at0=bkPending?bkPending.at:0; bkPending=null; logEv('backup','Restored a backup'+(at0?' made '+fmt(at0):'')); toast('Backup restored');
+    attMigAt=0; AW.migAt=0; setTimeout(function(){try{attMigrate();}catch(e){} try{awMigrate(true);}catch(e){}},1500);}).catch(function(){toast('Restore stopped partway. Run it again with the same file.');}).then(function(){bkRun=false;render();});
 }
 function lkCard(){
   var sv=config.sv||{};
@@ -7489,7 +7518,9 @@ function hmHead(){
 function updCheck(){
   if(navigator.onLine===false||UPD)return;
   var dir=location.pathname.replace(/[^\/]*$/,'');
-  var cmp=function(v){v=String(v||'').trim(); if(v&&v!==APP_VER){UPD=v; render();}};
+  /* v89: offer only a newer version: "2026-12-29 v89" is newer by its number (then its date), never just different */
+  var key=function(v){var m=/^(\d{4})-(\d{2})-(\d{2}) v(\d+)$/.exec(String(v||'').trim()); return m?[Number(m[4]),Number(m[1]+m[2]+m[3])]:null;};
+  var cmp=function(v){v=String(v||'').trim(); var a=key(v), b=key(APP_VER); if(a&&b&&(a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]))){UPD=v; render();}};
   fetch(dir+'version.txt?u='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('nover'); return r.text();}).then(function(t){
     var v=String(t||'').trim(); if(!/^\d{4}-\d{2}-\d{2} v\d+$/.test(v))throw new Error('nover'); cmp(v);
   }).catch(function(e){
@@ -7569,7 +7600,8 @@ function render0(app){
   if(db&&!loaded.roster&&tab!=='@care'&&tab!=='backup'&&tab!=='log'&&tab!=='fix'&&tab!=='help'){app.innerHTML=NAV+'<div class="pg">'+html+noCopyCard()+'</div>'; bind(); return;}
   html+= tab==='home'?viewHome(): tab==='award'?viewAward(): tab==='scan'?viewScanTab(): tab==='totals'?viewTotals(): tab==='import'?viewImport(): tab==='roster'?viewRoster(): tab==='board'?viewBoard(): tab==='roll'?viewRoll(): tab==='scores'?viewScores(): tab==='recs'?viewRecs(): tab==='classes'?viewClasses(): tab==='terms'?viewTerms(): tab==='grading'?viewGrading(): tab==='fix'?viewFix(): tab==='backup'?viewBackup(): tab==='log'?viewLog(): tab==='help'?viewHelp(): tab==='guide'?viewGuide(): viewCards();
   app.innerHTML=NAV+'<div class="pg">'+html+'</div>'; bind(); autoPubTick();
-  var ug=$('#updgo'); if(ug)ug.onclick=function(){try{caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('class-status-shared-')===0;}).map(function(k){return caches.delete(k);}));}).then(function(){location.reload();});}catch(e){location.reload();}};
+  /* v89: only this app's own offline copies; the other Insinya app on the same site keeps its copy */
+  var ug=$('#updgo'); if(ug)ug.onclick=function(){var fam=EDITION_SHARED?'class-status-shared-':'stamp-admin-'; try{caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf(fam)===0;}).map(function(k){return caches.delete(k);}));}).then(function(){location.reload();});}catch(e){location.reload();}};
 }
 
 function bind(){
@@ -7724,7 +7756,7 @@ function bind(){
   };
   var bs=$('#blk'); if(bs)bs.onchange=function(){blk=bs.value;render();};
   var rg=$('#rgf'); if(rg)rg.onchange=function(){loadGrades(rg.files);};
-  Array.prototype.forEach.call(app.querySelectorAll('[data-pvb]'),function(el){el.oninput=function(){pv[parseInt(el.getAttribute('data-pvb'),10)].block=el.value.trim();};});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-pvb]'),function(el){el.oninput=function(){pv[parseInt(el.getAttribute('data-pvb'),10)].block=el.value.trim();}; el.onchange=function(){pv[parseInt(el.getAttribute('data-pvb'),10)].block=el.value.trim(); render();};});
   var pa=$('#pvadd'); if(pa)pa.onclick=addPreview;
   var pc=$('#pvclr'); if(pc)pc.onclick=function(){pv=null; PVM=''; render();};
   var fi=$('#impf'); if(fi)fi.onchange=function(){importFiles(fi.files);};
@@ -7884,7 +7916,7 @@ var HELP_ADMIN=!EDITION_SHARED, HELP_DEV='Ryan Greg';
   }else CONN=null;
 })();
 GROUPS.care.push(['help',HELP_ADMIN?'Inbox':'Messages']);
-function schName(){return (CONN&&CONN.school)||'Trinidad Municipal College';}
+function schName(){return (CONN&&CONN.school)||(EDITION_SHARED?'':'Trinidad Municipal College');}
 function connSave(c){try{localStorage.setItem('cs_conn',JSON.stringify(c));return true;}catch(e){return false;}}
 function cfgParse(t){
   t=String(t||'');
@@ -7921,7 +7953,7 @@ function rulesBox(id,txt){return '<pre id="'+id+'" class="rulesbox">'+esc(txt)+'
 function bindCopy(root){Array.prototype.forEach.call((root||document).querySelectorAll('[data-copy]'),function(b){b.onclick=function(){var e=document.getElementById(b.getAttribute('data-copy')); if(e)copyText(e.textContent,'Rules copied');};});}
 
 /* ---- set-up screen ---- */
-var SU={code:'',school:'Trinidad Municipal College',name:'',fbTxt:'',pubTxt:'',busy:false,err:'',email:'',why:''};
+var SU={code:'',school:EDITION_SHARED?'':'Trinidad Municipal College',name:'',fbTxt:'',pubTxt:'',busy:false,err:'',email:'',why:''};
 try{var sud=JSON.parse(localStorage.getItem('cs_sudraft')||'null'); if(sud){['school','name','fbTxt','pubTxt'].forEach(function(k){if(typeof sud[k]==='string')SU[k]=sud[k];});}}catch(e){}
 function suKeep(){try{localStorage.setItem('cs_sudraft',JSON.stringify({school:SU.school,name:SU.name,fbTxt:SU.fbTxt,pubTxt:SU.pubTxt}));}catch(e){}}
 function suParsedLine(t,opt){
@@ -7959,7 +7991,7 @@ function suHtml(){
       '<li>Project settings \u2192 Your apps \u2192 <b>Web</b> (&lt;/&gt;) \u2192 register an app, then copy the whole <b>firebaseConfig</b> block.</li>'+
       '<li>For the student lookup page, make a second project the same way. You can skip it for now.</li></ol></details>'+
     '<div class="sucode"><label for="sucode">Already set up on another device? Paste your set-up code</label><div class="flex"><input type="text" id="sucode" placeholder="CS1-\u2026" value="'+esc(SU.code)+'"'+dis+'><button class="btn ghost" id="sucodego"'+dis+'>Use code</button></div></div>'+
-    '<div class="sufield"><label for="susch">School</label><input type="text" id="susch" value="'+esc(SU.school)+'"'+dis+'></div>'+
+    '<div class="sufield"><label for="susch">School</label><input type="text" id="susch" placeholder="Your school" value="'+esc(SU.school)+'"'+dis+'></div>'+
     '<div class="sufield"><label for="suname">Your name</label><input type="text" id="suname" placeholder="As it should appear on grade sheets" value="'+esc(SU.name)+'"'+dis+'></div>'+
     '<div class="sufield"><label for="sufb">firebaseConfig of your class project</label><textarea id="sufb" rows="6" placeholder="const firebaseConfig = {\n  apiKey: &quot;\u2026&quot;,\n  authDomain: &quot;\u2026&quot;,\n  projectId: &quot;\u2026&quot;,\n  \u2026\n};"'+dis+'>'+esc(SU.fbTxt)+'</textarea><div class="suline" id="sufbl">'+suParsedLine(SU.fbTxt)+'</div></div>'+
     '<div class="sufield"><label for="supub">firebaseConfig of your lookup project <span class="mute">(optional)</span></label><textarea id="supub" rows="4"'+dis+'>'+esc(SU.pubTxt)+'</textarea><div class="suline" id="supubl">'+suParsedLine(SU.pubTxt,true)+'</div></div>'+
@@ -7992,7 +8024,7 @@ function suConnect(){
     var p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
     suApp.auth().signInWithPopup(p).then(function(r){
       SU.email=String((r.user&&r.user.email)||'').toLowerCase();
-      suPending={v:1,fb:fb,pub:pub,email:SU.email,school:String(SU.school).trim()||'Trinidad Municipal College',name:String(SU.name).trim()};
+      suPending={v:1,fb:fb,pub:pub,email:SU.email,school:String(SU.school).trim(),name:String(SU.name).trim()};
       suProbe(suPending);
     }).catch(function(e){
       var c=(e&&e.code)||'';
@@ -8325,7 +8357,7 @@ function pubWrite(o,salt,at,quiet){
   b.set(col.doc('manifest'),{j:JSON.stringify({v:LK_V,n:o.ns,it:LK_IT,salt:salt,at:at,sch:String(schName()).slice(0,160)})});
   for(k=0;k<o.shards.length;k++){js=JSON.stringify(o.shards[k]); if(js.length>900000)throw new Error('big'); b.set(col.doc('d'+k),{j:js});}
   for(k=o.ns;k<32;k++)b.delete(col.doc('d'+k));
-  return b.commit().then(function(){pubPage(col);}).then(function(){logEv('publish',(quiet?'Published to students by itself (':'Published to students (')+o.shards.length+' data files)'); cfgSet({pub:at}).catch(function(){}); if(!quiet)toast('Published. Students can now see the latest points.');});
+  return b.commit().then(function(){pubPage(col);}).then(function(){if(quiet){apErr=''; apLast=Date.now();} else {apErr=''; apFail=0;} logEv('publish',(quiet?'Published to students by itself (':'Published to students (')+o.shards.length+' data files)'); cfgSet({pub:at}).catch(function(){}); if(!quiet)toast('Published. Students can now see the latest points.');});
 }
 var authScreen=false;
 /* Documents are saved as one JSON text field, so any data this app produces is accepted as is. */

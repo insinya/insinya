@@ -1,7 +1,7 @@
 /* Insinya service worker, shared copy for teachers (only touches its own caches): lets admin.html open without signal. Upload this file next to admin.html.
    Copyright (C) 2026 Ryan Greg. Free software under the GNU AGPL v3 or later (SPDX: AGPL-3.0-or-later).
    Source code: https://github.com/insinya/insinya */
-var CACHE='class-status-shared-v87';
+var CACHE='class-status-shared-v91';
 var FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 var LIBS=[
  'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
