@@ -1190,5 +1190,17 @@
   "needs": "",
   "timeout": 400,
   "browsers": true
+ },
+ {
+  "name": "laptop-scanners",
+  "tier": "full",
+  "file": "laptop-scanners.js",
+  "args": [],
+  "env": "",
+  "min": 34,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 600
  }
 ]
