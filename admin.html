@@ -1401,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-31 v96', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-31 v98', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -5721,15 +5721,16 @@ function prevDay(n){n=Number(n); var d=new Date(Math.floor(n/10000),Math.floor(n
 /* A half-page sheet with a black square in each corner, a bar on the top edge (which way is up), the student's
    QR code, the set row and the answer circles. All positions are in millimetres from the top-left square, so the
    reader only has to find the four squares to know where every circle is, whatever the angle of the photo. */
-var OM={mx:10,my:10,fid:7,bitX:[0.25,0.40,0.60,0.75],bitS:3.6};
+var OM={mx:10,my:10,fid:7,bitX:[0.25,0.40,0.60,0.75,0.12],bitS:3.6};
 var OM_L='ABCDEFGH';
 function omOf(it){var o=(GB.items[it.id||it]||{}).om; return o&&o.n?o:null;}
-/* One printed sheet for every student and every exam: 50- or 100-item version, A-D or A-E, short or long bond.
+/* One printed sheet for every student and every exam: 50-, 100- or 200-item version, A-D or A-E, short or long bond.
    Four marks on the bottom edge say which version it is, so any copy works for any exam that fits on it. */
-function omVer(o){return {s:(Number(o.n)||0)>50?100:50,c:Number(o.c)===5?5:4,p:o.p==='l'?'l':'s'};}
+function omVer(o){var n0=Number(o.n)||0; return {s:n0>100?200:n0>50?100:50,c:Number(o.c)===5?5:4,p:o.p==='l'?'l':'s'};}
 function omLayout(v){
   if(v&&v.n!==undefined&&v.s===undefined)v=omVer(v);
-  var sw=215.9, sh=v.p==='l'?165.1:139.7, W=sw-2*OM.mx, H=sh-2*OM.my, n=v.s===100?100:50, c=v.c===5?5:4, i, j;
+  /* 50 and 100 items: half a page; 200 items: a whole page */
+  var sw=215.9, sh=v.s===200?(v.p==='l'?330.2:279.4):(v.p==='l'?165.1:139.7), W=sw-2*OM.mx, H=sh-2*OM.my, n=v.s===200?200:v.s===100?100:50, c=v.c===5?5:4, i, j;
   /* left panel: set box, then the school ID */
   var sets=[]; for(i=0;i<8;i++)sets.push({x:3.2+i*5.1,y:26});
   var idTop=37.5, ph=Math.min(6.4,(H-5-(idTop+5.5))/10), idc=[]; for(j=0;j<8;j++)idc.push(3.2+j*5.0+(j>=2?2.6:0));
@@ -5751,10 +5752,13 @@ function omSheetSvg(it,L){
   h+='<svg xmlns="http://www.w3.org/2000/svg" width="'+L.sw+'mm" height="'+L.sh+'mm" viewBox="0 0 '+L.sw+' '+L.sh+'">';
   [[0,0],[L.W,0],[L.W,L.H],[0,L.H]].forEach(function(p){h+='<rect x="'+(OM.mx+p[0]-f/2).toFixed(2)+'" y="'+(OM.my+p[1]-f/2).toFixed(2)+'" width="'+f+'" height="'+f+'" fill="#000"/>';});
   h+='<rect x="'+X(L.W/2-15)+'" y="'+Y(-1.5)+'" width="30" height="3" fill="#000"/>';
-  /* version marks: 100 items, A-E, long bond, and the last one always (this kind of sheet) */
-  var on=[L.v.s===100,L.v.c===5,L.v.p==='l',true];
+  /* version marks: 100 items or more, A-E, long bond, the one always there (this kind of sheet), and 200 items */
+  var on=[L.v.s>=100,L.v.c===5,L.v.p==='l',true,L.v.s===200];
   L.bits.forEach(function(p,i){if(on[i])h+='<rect x="'+X(p.x-OM.bitS/2)+'" y="'+Y(p.y-OM.bitS/2)+'" width="'+OM.bitS+'" height="'+OM.bitS+'" fill="#000"/>';});
-  h+=T(6,3.6,3.3,'ANSWER SHEET',true)+T(L.W/2+18,3.6,2.4,L.v.s+' items \u00b7 A\u2013'+OM_L[L.v.c-1]+' \u00b7 shade the box fully, like the LET',false,'','#555');
+  h+=T(6,3.6,3.3,'ANSWER SHEET',true)+T(L.W/2+18,3.6,2.4,L.v.s+' items \u00b7 A\u2013'+OM_L[L.v.c-1]+(L.v.s===200?' \u00b7 '+(L.v.p==='l'?'long':'short')+' bond, one side only \u00b7 shade each box fully':' \u00b7 shade the box fully, like the LET'),false,'','#555');
+  /* 200 items: a light band behind rows 6-10, 16-20, ... of each column, so a student keeps to the right row */
+  if(L.v.s===200)for(var bc=0;bc<L.C;bc++)for(var br=5;br<L.rows;br+=10){var bi=bc*L.rows+br; if(bi>=L.b.length)break; var bb2=L.b[bi], be=L.b[Math.min(bi+4,bc*L.rows+L.rows-1,L.b.length-1)];
+    h+='<rect x="'+X(bb2.x0+0.6)+'" y="'+Y(bb2.y-L.pitch/2)+'" width="'+(L.W/L.C-1.2).toFixed(2)+'" height="'+(be.y-bb2.y+L.pitch).toFixed(2)+'" fill="#ececec"/>';}
   h+=T(6,10.4,3.2,'Name: ____________________________________',false)+T(L.W*0.68,10.4,3.0,'Block: __________',false);
   h+=T(6,16.2,3.0,'Subject / exam: ________________________',false)+T(L.W*0.68,16.2,3.0,'Date: ___________',false);
   h+=T(3.2-1.8,L.sets[0].y-4.4,2.6,'SET',true);
@@ -5769,13 +5773,14 @@ function omSheetSvg(it,L){
 function omPrint(it,copies){
   var o=omOf(it); if(!o){toast('Turn on answer sheets for this first');return;}
   var L=omLayout(omVer(o)), n=Math.max(1,Math.min(400,Number(copies)||1)), one=omSheetSvg(it,L), i, pages=[];
-  var ph=o.p==='l'?13:11;
-  for(i=0;i<n;i+=2)pages.push('<div class="pg"><div class="hf">'+one+'</div><div class="cut"></div><div class="hf">'+(i+1<n?one:'')+'</div></div>');
+  var ph=o.p==='l'?13:11, full=L.v.s===200;
+  if(full)for(i=0;i<n;i++)pages.push('<div class="pg"><div class="hf" style="height:'+ph+'in">'+one+'</div></div>');
+  else for(i=0;i<n;i+=2)pages.push('<div class="pg"><div class="hf">'+one+'</div><div class="cut"></div><div class="hf">'+(i+1<n?one:'')+'</div></div>');
   var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Answer sheets</title><style>@page{size:8.5in '+ph+'in;margin:0}*{margin:0;padding:0;box-sizing:border-box}'+
     'body{background:#fff}.pg{width:8.5in;height:'+ph+'in;page-break-after:always;position:relative;overflow:hidden}.pg:last-child{page-break-after:auto}'+
     '.hf{height:'+(ph/2)+'in;display:flex;align-items:center;justify-content:center}.cut{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #bbb}'+
     '@media screen{body{background:#ccc}.pg{background:#fff;margin:10px auto}.tip{max-width:8.5in;margin:10px auto;padding:10px 14px;background:#FFF6DA;border:1px solid #E0C66B;font:15px/1.45 Arial,sans-serif;color:#222}}@media print{.tip{display:none}}</style></head><body>'+
-    '<div class="tip"><b>Before printing:</b> in the print window open <b>More settings</b>, turn <b>off Headers and footers</b>, set <b>Margins: None</b> and <b>Scale: Default (100%)</b>. Paper: '+(o.p==='l'?'long (8.5 \u00d7 13 in)':'short (8.5 \u00d7 11 in)')+'. This note does not print.</div>'+pages.join('')+'</body></html>';
+    '<div class="tip"><b>Before printing:</b> in the print window open <b>More settings</b>, turn <b>off Headers and footers</b>, set <b>Margins: None</b> and <b>Scale: Default (100%)</b>. Paper: '+(o.p==='l'?'long (8.5 \u00d7 13 in)':'short (8.5 \u00d7 11 in)')+'.'+(full?' <b>One side only</b> (marks on the back show through), and the paper must be '+(o.p==='l'?'long':'short')+': on smaller paper the bottom corners are cut off and the sheet cannot be read.':'')+' This note does not print.</div>'+pages.join('')+'</body></html>';
   var w=window.open('','_blank');
   if(!w){save('Answer sheets.html',new Blob([html],{type:'text/html'})); toast('Downloaded the answer sheets; open the file and print.'); return;}
   w.document.open(); w.document.write(html); w.document.close(); setTimeout(function(){try{w.focus(); w.print();}catch(e){}},500);
@@ -5790,7 +5795,7 @@ function omSolve(A,b){
   var x=new Array(n); for(i=n-1;i>=0;i--){var s=M[i][n]; for(j=i+1;j<n;j++)s-=M[i][j]*x[j]; x[i]=s/M[i][i];} return x;
 }
 function omH(src,dst){var A=[],b=[]; for(var i=0;i<4;i++){var x=src[i][0],y=src[i][1],u=dst[i][0],v=dst[i][1]; A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v);} var h=omSolve(A,b); if(!h)return null; h.push(1); return h;}
-function omMap(H,x,y){var w=H[6]*x+H[7]*y+H[8]; return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w];}
+function omMap(H,x,y){if(H.F){var d=H.F(x,y); x+=d[0]; y+=d[1];} var w=H[6]*x+H[7]*y+H[8]; return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w];}
 /* the four corner squares: solid, square, alike in size, forming the sheet's shape */
 function omCorners(g,W,H,L){
   var f=Math.max(1,Math.ceil(W/1400)), sw=Math.floor(W/f), sh=Math.floor(H/f), s=new Uint8Array(sw*sh), x,y,i,j;
@@ -5818,7 +5823,7 @@ function omCorners(g,W,H,L){
     var cc={x:sx/area*f+f/2,y:sy/area*f+f/2,a:area,bw:bw,bh:bh}; if(pass&&comps.slice(0,nb0).some(function(o){return Math.hypot(o.x-cc.x,o.y-cc.y)<Math.sqrt(o.a)*f*1.5;}))continue; comps.push(cc);}
   });
   comps.sort(function(a,b){return b.a-a.a;}); comps=comps.slice(0,12);
-  if(comps.length<3)return null;
+  omCorners.n=comps.length; if(comps.length<3)return null;
   var want=L.W/L.H, best=null, n=comps.length, a,b,c,d;
   for(a=0;a<n;a++)for(b=a+1;b<n;b++)for(c=b+1;c<n;c++)for(d=c+1;d<n;d++){
     var q=[comps[a],comps[b],comps[c],comps[d]], ar=q.map(function(p){return p.a;});
@@ -5850,13 +5855,13 @@ function omCorners(g,W,H,L){
   }
   /* one corner square hidden (a hand's shadow, a fold, a pen stroke): three squares that meet at a right angle,
      with the sheet's shape, give the fourth corner; the darkest spot near it is taken as that square */
-  if(!best&&comps.length>=3){
+  if(comps.length>=3){
     var ds3=function(p,o){return Math.hypot(p.x-o.x,p.y-o.y);};
     for(a=0;a<n;a++)for(b=0;b<n;b++)for(c=a+1;c<n;c++){if(b===a||b===c)continue;
       var A=comps[a],B=comps[b],C=comps[c], ar3=[A.a,B.a,C.a]; if(Math.min.apply(null,ar3)/Math.max.apply(null,ar3)<0.25)continue;
       var u=[A.x-B.x,A.y-B.y], v=[C.x-B.x,C.y-B.y], lu=Math.hypot(u[0],u[1]), lv=Math.hypot(v[0],v[1]); if(!lu||!lv)continue;
-      var cos=(u[0]*v[0]+u[1]*v[1])/(lu*lv); if(Math.abs(cos)>0.17)continue;
-      var asp3=lu/lv; if(!(Math.abs(asp3/want-1)<0.3||Math.abs(asp3*want-1)<0.3))continue;
+      var cos=(u[0]*v[0]+u[1]*v[1])/(lu*lv); if(Math.abs(cos)>0.3)continue;
+      var asp3=lu/lv; if(!(Math.abs(asp3/want-1)<0.4||Math.abs(asp3*want-1)<0.4))continue;
       var D={x:A.x+C.x-B.x,y:A.y+C.y-B.y}; if(D.x<0||D.y<0||D.x>=W||D.y>=H)continue;
       var mean3=(A.a+B.a+C.a)/3, side3=Math.sqrt(lu*lv), fit3=Math.abs(Math.sqrt(mean3)*f/(side3*(OM.fid/Math.sqrt(L.W*L.H)))-1); if(fit3>0.5)continue;
       /* the darkest square-sized spot near where the fourth corner should be */
@@ -5867,8 +5872,8 @@ function omCorners(g,W,H,L){
       var q3=[A,B,C,Dp], cx3=(A.x+B.x+C.x+Dp.x)/4, cy3=(A.y+B.y+C.y+Dp.y)/4;
       q3.sort(function(p,o){return Math.atan2(p.y-cy3,p.x-cx3)-Math.atan2(o.y-cy3,o.x-cx3);});
       var sc3=lu*lv*(1-Math.min(0.9,fit3))*0.8;
-      if(!best||sc3>best.sc)best={q:q3.map(function(p){return [p.x,p.y];}),sc:sc3};
-      (omCorners.all||(omCorners.all=[])).push({q:q3.map(function(p){return [p.x,p.y];}),sc:sc3});}
+      if(!best||sc3>best.sc)best={q:q3.map(function(p){return [p.x,p.y];}),sc:sc3,three:true,di:q3.indexOf(Dp)};
+      (omCorners.all||(omCorners.all=[])).push({q:q3.map(function(p){return [p.x,p.y];}),sc:sc3,three:true,di:q3.indexOf(Dp)});}
   }
   /* each chosen corner, re-centred on its blackest part: a shadow touching a square makes its blob bigger and pulls the centre */
   var refine=function(pt){var cx=Math.round(pt[0]/f), cy=Math.round(pt[1]/f), rr=Math.max(4,Math.round(sw*0.03)), x,y,mn=1e9,vals=[];
@@ -5881,6 +5886,7 @@ function omCorners(g,W,H,L){
   var areaAt=function(pt){var b0=null,d0=1e18; comps.forEach(function(c){var d=Math.hypot(c.x-pt[0],c.y-pt[1]); if(d<d0){d0=d;b0=c;}}); return b0?b0.a:0;};
   var refQ=function(qq){var ar4=qq.map(areaAt), sr=ar4.slice().sort(function(a,b){return a-b;}), md=(sr[1]+sr[2])/2; return qq.map(function(p,k){return ar4[k]>md*1.6?refine(p):p;});};
   if(best){best.q=refQ(best.q); (omCorners.all||[]).forEach(function(c){c.q=refQ(c.q);});}
+  omCorners.three=best&&best.three?best.di:-1;
   return best?best.q:null;
 }
 function omSample(g,W,H,x,y,r){
@@ -5931,19 +5937,102 @@ function omShape(bx,ref,span){
   if(n<=3&&nr<=2&&nc<=2)return 'dot';
   return 'part';
 }
+/* read from three corners: kept only when every part reads cleanly, since a slightly wrong fourth corner shows as doubtful rows */
+function om3ok(r,o){return r.ok&&(o.k===1||(r.set&&!r.setFl))&&!(r.idFl||[]).length&&(r.idd||'').indexOf('?')<0&&r.fl.length<=Math.max(2,Math.floor(o.n*0.06));}
+/* the hidden corner, placed where the printed sheet lines up best: worked out from the other three as a parallelogram it is
+   off when the camera looks at the sheet at a slant, so it is moved around that guess. Each place is scored first by the
+   shaded marks falling in boxes rather than between them (broad, so a far guess still finds its way), then by the thin box
+   outlines and the top bar (sharp, for the last pixels) */
+function omFix3(g,W,H,L,q,di){
+  if(di<0||di>3)return q;
+  var I=omFix3.I, W1=W+1;
+  if(!I||omFix3.g!==g){I=new Uint32Array(W1*(H+1)); for(var y0=0;y0<H;y0++){var rs=0; for(var x0=0;x0<W;x0++){rs+=g[y0*W+x0]; I[(y0+1)*W1+x0+1]=I[y0*W1+x0+1]+rs;}} omFix3.I=I; omFix3.g=g;}
+  var mean=function(x,y,r){var xa=Math.round(x-r), xb=Math.round(x+r)+1, ya=Math.round(y-r), yb=Math.round(y+r)+1; if(xa<0||ya<0||xb>W||yb>H)return -1;
+    return 255-(I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa])/((xb-xa)*(yb-ya));};
+  var cen=[], gap=[], on=[], off=[], hp=L.hp, gx=(hp-L.bw)/2, t;
+  L.b.forEach(function(r){var row=[]; r.xs.forEach(function(x,j){row.push([x,r.y]); if(j)gap.push([x-hp/2,r.y]);
+    [-0.25,0.25].forEach(function(t){on.push([x-L.bw/2,r.y+t*L.bh],[x+L.bw/2,r.y+t*L.bh],[x+t*L.bw,r.y-L.bh/2],[x+t*L.bw,r.y+L.bh/2]);});
+    off.push([x-L.bw/2-gx*0.8,r.y],[x+L.bw/2+gx*0.8,r.y],[x,r.y-L.bh/2-0.35*(L.pitch-L.bh)],[x,r.y+L.bh/2+0.35*(L.pitch-L.bh)]);}); cen.push(row);});
+  L.id.x.forEach(function(x){var row=[]; L.id.y.forEach(function(y){row.push([x,y]);}); cen.push(row);});
+  for(t=-12;t<=12;t+=3){on.push([L.W/2+t,0],[L.W/2+t,0],[L.W/2+t,0],[L.W/2+t,0]); off.push([L.W/2+t,-5.5],[L.W/2+t,4.5]);}
+  var src=[[0,0],[L.W,0],[L.W,L.H],[0,L.H]], px=0;
+  var score=function(qq,rot,fine){var dst=[qq[rot%4],qq[(rot+1)%4],qq[(rot+2)%4],qq[(rot+3)%4]], Hm=omH(src,dst); if(!Hm)return -1e9;
+    var p0=omMap(Hm,L.W/2,L.H/2), p1=omMap(Hm,L.W/2+1,L.H/2), mm=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]); if(!(mm>0.5))return -1e9;
+    var i,j,p,v,a=0,na=0,bb=0,nb=0;
+    /* marks: the darkest box of each row against the paper between boxes */
+    var rc=Math.max(1,L.bw*0.3*mm);
+    for(i=0;i<cen.length;i+=(fine||i>=L.b.length?1:2)){var mx=-1; for(j=0;j<cen[i].length;j++){p=omMap(Hm,cen[i][j][0],cen[i][j][1]); v=mean(p[0],p[1],rc); if(v>mx)mx=v;} if(mx>=0){a+=mx;na++;}}
+    for(i=0;i<gap.length;i+=(fine?1:2)){p=omMap(Hm,gap[i][0],gap[i][1]); v=mean(p[0],p[1],Math.max(1,gx*0.5*mm)); if(v>=0){bb+=v;nb++;}}
+    if(na<cen.length*(fine?0.9:0.45)||nb<gap.length*(fine?0.9:0.45))return -1e9;
+    var s=a/na-bb/nb; if(!fine)return s;
+    var c=0,nc=0,d=0,nd=0, ro=Math.max(0.6,0.12*mm);
+    for(i=0;i<on.length;i++){p=omMap(Hm,on[i][0],on[i][1]); v=mean(p[0],p[1],ro); if(v>=0){c+=v;nc++;}}
+    for(i=0;i<off.length;i++){p=omMap(Hm,off[i][0],off[i][1]); v=mean(p[0],p[1],ro); if(v>=0){d+=v;nd++;}}
+    return s+(nc&&nd?3*(c/nc-d/nd):0);};
+  var side=Math.sqrt(Math.abs((q[0][0]*q[1][1]-q[1][0]*q[0][1])+(q[1][0]*q[2][1]-q[2][0]*q[1][1])+(q[2][0]*q[3][1]-q[3][0]*q[2][1])+(q[3][0]*q[0][1]-q[0][0]*q[3][1]))/2);
+  var D0=q[di], cands=[];
+  var at=function(x,y){var qq=q.slice(); qq[di]=[x,y]; return qq;};
+  /* the hidden corner is on the photo: a fit that puts it, and the boxes near it, off the picture is not a fit */
+  var inPic=function(x,y){return x>=0&&y>=0&&x<W&&y<H;};
+  for(var rot=0;rot<4;rot++){
+    var top=Math.hypot(q[(rot+1)%4][0]-q[rot%4][0],q[(rot+1)%4][1]-q[rot%4][1]), sid=Math.hypot(q[(rot+3)%4][0]-q[rot%4][0],q[(rot+3)%4][1]-q[rot%4][1]);
+    if(Math.abs((top/sid)/(L.W/L.H)-1)>0.5)continue;
+    var R=side*0.24, st=side*0.024, bs=-1e9, bx=D0[0], by=D0[1];
+    for(var yy=-R;yy<=R+1e-9;yy+=st)for(var xx=-R;xx<=R+1e-9;xx+=st){if(!inPic(D0[0]+xx,D0[1]+yy))continue; var v2=score(at(D0[0]+xx,D0[1]+yy),rot,false); if(v2>bs){bs=v2;bx=D0[0]+xx;by=D0[1]+yy;}}
+    cands.push({rot:rot,x:bx,y:by,s:bs});
+  }
+  cands.sort(function(a,b){return b.s-a.s;});
+  var best={s:-1e9,q:q};
+  cands.slice(0,2).forEach(function(c){var cx=c.x, cy=c.y, R=side*0.03, st=R/6, cs=-1e9;
+    for(var pass=0;pass<3;pass++){var bx=cx, by=cy;
+      for(var yy=-R;yy<=R+1e-9;yy+=st)for(var xx=-R;xx<=R+1e-9;xx+=st){if(!inPic(bx+xx,by+yy))continue; var v2=score(at(bx+xx,by+yy),c.rot,true); if(v2>cs){cs=v2;cx=bx+xx;cy=by+yy;}}
+      R=st*1.5; st=R/4;}
+    if(cs>best.s)best={s:cs,q:at(cx,cy)};});
+  /* nothing lines up: keep the guess (the reading that follows is checked anyway) */
+  return best.s>6?best.q:q;
+}
+/* the worked-out corner is nudged a little each way and the sheet read again: a row whose answer changes was read too close
+   to the edge of its box to trust, so it is asked about; a reading that falls apart is not kept at all */
+function om3steady(img,o,g,L,q,di,r){
+  if(di<0)return; var side=Math.sqrt(Math.abs((q[0][0]-q[2][0])*(q[1][1]-q[3][1])-(q[1][0]-q[3][0])*(q[0][1]-q[2][1]))/2), e=side*0.007, seen={};
+  r.fl.forEach(function(f){seen[f.i]=1;});
+  omField.use=r.F||null;
+  try{[[e,0],[-e,0],[0,e],[0,-e]].forEach(function(d){if(!r.ok)return; var qq=q.slice(); qq[di]=[q[di][0]+d[0],q[di][1]+d[1]]; var r2=omRead1(img,o,g,L,qq,true);
+    if(!r2.ok||r2.idd!==r.idd||r2.set!==r.set){r.ok=false; r.why='corners'; return;}
+    for(var i=0;i<o.n;i++)if(r2.ans[i]!==r.ans[i]&&!seen[i]){seen[i]=1; r.fl.push({i:i,a:r.ans[i],alt:r2.ans[i]||''});}});}finally{omField.use=null;}
+  r.fl.sort(function(a,b){return a.i-b.i;});
+}
 /* a page printed two sheets to a page and not cut, or another sheet beside it, shows more than four squares:
    the four that give the biggest shape may belong to two sheets, so the next ones are tried before giving up */
 function omRead(img,o){
-  var W=img.width, H=img.height, g=omGray(img), L=omLayout(omVer(o));
-  omCorners.all=[]; var q=omCorners(g,W,H,L), alts=(omCorners.all||[]).sort(function(a,b){return b.sc-a.sc;}).slice(0,6); omCorners.all=null;
-  if(!q)return {ok:false,why:'corners'};
-  var r=omRead1(img,o,g,L,q), k;
-  for(k=1;k<alts.length&&!r.ok&&(r.why==='orientation'||r.why==='old'||r.why==='corners');k++){var r2=omRead1(img,o,g,L,alts[k].q);
-    /* only a reading that looks like a real sheet: the set found, the ID clear, few doubtful rows */
-    if(r2.ok&&(o.k===1||(r2.set&&!r2.setFl))&&(r2.idFl||[]).length<=1&&(r2.idd||'').indexOf('?')<0&&r2.fl.length<=Math.max(3,o.n*0.2))return r2;}
+  var r=omRead3(img,o);
+  /* a page bent so much that its edge moved 5.5 mm or more is not read: rows may have slipped a whole row; from 4.5 mm the teacher checks it */
+  if(r.ok&&r.edge>=5.5)return {ok:false,why:'bent'};
+  if(r.ok&&r.edge>=4.5)r.bentFl=true;
   return r;
 }
-function omRead1(img,o,g,L,q){
+function omRead3(img,o){
+  var r=omRead0(img,o);
+  /* not found in the shape this exam's sheet has, but corner squares are there: maybe the other sheet (a whole page against a half page) */
+  if(!r.ok&&(r.why==='corners'||r.why==='orientation')&&omCorners.n>=3){var v=omVer(o), r2=omRead0(img,o,{s:v.s===200?100:200,c:v.c,p:v.p});
+    if(r2.ok||(r2.why!=='corners'&&r2.why!=='orientation'))return r2;}
+  return r;
+}
+function omRead0(img,o,shape){
+  var W=img.width, H=img.height, g=omGray(img), L=omLayout(shape||omVer(o));
+  omCorners.all=[]; var q=omCorners(g,W,H,L), three=omCorners.three>=0, alts=(omCorners.all||[]).sort(function(a,b){return b.sc-a.sc;}).slice(0,6); omCorners.all=null;
+  if(!q)return {ok:false,why:'corners'};
+  if(three)q=omFix3(g,W,H,L,q,omCorners.three);
+  var r=omRead1(img,o,g,L,q,three), k; if(r.ok&&three){r.c3=true; om3steady(img,o,g,L,q,omCorners.three,r);}
+  for(k=1;k<alts.length&&!r.ok&&(r.why==='orientation'||r.why==='old'||r.why==='corners'||r.why==='small');k++){var qk=alts[k].three?omFix3(g,W,H,L,alts[k].q,alts[k].di):alts[k].q; omField.skip=true; var r2; try{r2=omRead1(img,o,g,L,qk,alts[k].three);}finally{omField.skip=false;}
+    /* only a reading that looks like a real sheet: the set found, the ID clear, few doubtful rows */
+    if(r2.ok&&(o.k===1||(r2.set&&!r2.setFl))&&(r2.idFl||[]).length<=1&&(r2.idd||'').indexOf('?')<0&&r2.fl.length<=Math.max(3,o.n*0.2)){var r3=omRead1(img,o,g,L,qk,alts[k].three); if(r3.ok)r2=r3; if(alts[k].three){r2.c3=true; om3steady(img,o,g,L,qk,alts[k].di,r2);} if(!r2.c3||om3ok(r2,o))return r2;}}
+  if(r.ok&&r.c3&&!om3ok(r,o))return {ok:false,why:'corners'};
+  /* a hidden corner can make the sheet look like another kind: ask for a photo with all four corners instead */
+  if(!r.ok&&three&&r.why!=='corners')return {ok:false,why:'corners'};
+  return r;
+}
+function omRead1(img,o,g,L,q,three){
   var W=img.width, H=img.height;
   var src=[[0,0],[L.W,0],[L.W,L.H],[0,L.H]], best=null;
   for(var rot=0;rot<4;rot++){
@@ -5951,36 +6040,117 @@ function omRead1(img,o,g,L,q){
     var top=Math.hypot(dst[1][0]-dst[0][0],dst[1][1]-dst[0][1]), sid=Math.hypot(dst[3][0]-dst[0][0],dst[3][1]-dst[0][1]);
     if(Math.abs((top/sid)/(L.W/L.H)-1)>0.45)continue;
     var sc=Math.hypot.apply(null,[omMap(Hm,1,0)[0]-omMap(Hm,0,0)[0],omMap(Hm,1,0)[1]-omMap(Hm,0,0)[1]]);
-    var bar=0, paper=0, near=0; for(var t=-12;t<=12;t+=4){var p=omMap(Hm,L.W/2+t,0); bar+=omSample(g,W,H,p[0],p[1],sc*0.8);
+    /* a bent page moves the bar up to a few mm from where a flat one has it: the straight line is looked for from 2 mm in to 6 mm out */
+    var bar=-1e9, near=0, paper=0, dyb;
+    for(dyb=-2;dyb<=6;dyb+=1){var b1=0, n1=0; for(var t=-12;t<=12;t+=4){var p=omMap(Hm,L.W/2+t,-dyb); b1+=omSample(g,W,H,p[0],p[1],sc*0.8);
       /* the bar is a thin black line with paper right above and below it; a shadow is dark all around */
-      var pa=omMap(Hm,L.W/2+t,-5.5), pb=omMap(Hm,L.W/2+t,4.5); near+=Math.max(omSample(g,W,H,pa[0],pa[1],sc*0.8),omSample(g,W,H,pb[0],pb[1],sc*0.8));}
+      var pa=omMap(Hm,L.W/2+t,-dyb-5.5), pb=omMap(Hm,L.W/2+t,-dyb+4.5); n1+=Math.max(omSample(g,W,H,pa[0],pa[1],sc*0.8),omSample(g,W,H,pb[0],pb[1],sc*0.8));}
+      if(b1-n1>bar-near||bar===-1e9){bar=b1; near=n1; var barDy=dyb;}}
     [[L.W*0.32,0],[L.W*0.68,0],[L.W/2,L.H]].forEach(function(z){var p=omMap(Hm,z[0],z[1]); paper+=omSample(g,W,H,p[0],p[1],sc*0.8);});
-    var v=Math.min(bar/7-paper/3,(bar-near)/7); if(!best||v>best.v)best={v:v,dst:dst,Hm:Hm,sc:sc};
+    var v=Math.min(bar/7-paper/3,(bar-near)/7); if(!best||v>best.v)best={v:v,dst:dst,Hm:Hm,sc:sc,barDy:barDy};
   }
   if(!best||best.v<18)return {ok:false,why:'orientation',q:q};
   /* the version marks on the bottom edge: points on that edge are placed right whatever the paper length */
   var pap=omSample(g,W,H,omMap(best.Hm,L.W/2,L.H)[0],omMap(best.Hm,L.W/2,L.H)[1],best.sc*1.2);
   /* each mark is compared with the paper right beside it, so a shadow across the bottom edge is not taken for a mark */
   var weak=false;
-  var bits=L.bits.map(function(p,i){var m=omMap(best.Hm,p.x,p.y), v=omSample(g,W,H,m[0],m[1],best.sc*1.2), nb=-1e9;
-    [-0.06,0.06].forEach(function(dx){var q2=omMap(best.Hm,p.x+L.W*dx,p.y); nb=Math.max(nb,omSample(g,W,H,q2[0],q2[1],best.sc*1.2));});
+  /* a bent page moves the bottom edge between the corners: the mark that is always printed (the fourth) shows how far, and the
+     others move by as much again, less toward the corners, which stay put */
+  var smp=function(x,y){var m=omMap(best.Hm,x,y); return omSample(g,W,H,m[0],m[1],best.sc*1.2);}, b3=L.bits[3], bdx=0, bdy=0;
+  if(smp(b3.x,b3.y)-pap<45){var bb=-1e9;
+    for(var ey=-1.5;ey<=6;ey+=0.5)for(var ex=-3;ex<=3;ex+=0.5){var v3=smp(b3.x+ex,b3.y+ey), n3=Math.max(smp(b3.x+ex-L.W*0.06,b3.y+ey),smp(b3.x+ex+L.W*0.06,b3.y+ey));
+      if(v3-pap>60&&v3-n3>40&&v3-n3>bb){bb=v3-n3; bdx=ex; bdy=ey;}}}
+  var sn=function(f){return Math.sin(Math.PI*Math.min(1,Math.max(0,f)))/Math.sin(Math.PI*0.75);};
+  var bits=L.bits.map(function(p,i){var f=p.x/L.W, ox=bdx*sn(f), oy=bdy*sn(f), v=-1e9, nb=-1e9;
+    for(var ey2=-1;ey2<=1;ey2+=0.5)for(var ex2=-1;ex2<=1;ex2+=0.5){if((bdx||bdy)||(!ex2&&!ey2))v=Math.max(v,smp(p.x+ox+ex2,p.y+oy+ey2));}
+    [-0.06,0.06].forEach(function(dx){nb=Math.max(nb,smp(p.x+ox+L.W*dx,p.y+oy));});
     /* in a shadow the mark cannot be told from the paper: the exam's own settings say what this sheet was printed with */
-    if(nb-pap>45&&v-nb<25)return [o.n>50,o.c===5,o.p==='l',true][i];
+    if(nb-pap>45&&v-nb<25)return [o.n>50,o.c===5,o.p==='l',true,o.n>100][i];
     if(Math.abs(v-pap-45)<25||nb-pap>30)weak=true;
     return v-pap>45;});
-  var ver={s:bits[0]?100:50,c:bits[1]?5:4,p:bits[2]?'l':'s'}, verO={s:o.n>50?100:50,c:o.c===5?5:4,p:o.p==='l'?'l':'s'};
-  var bad=!bits[3]?{ok:false,why:'old',q:q}:ver.s<o.n?{ok:false,why:'small',ver:ver,q:q}:ver.c<o.c?{ok:false,why:'fewch',ver:ver,q:q}:null;
+  best.botDy=Math.hypot(bdx,bdy);
+  var ver={s:bits[4]?200:bits[0]?100:50,c:bits[1]?5:4,p:bits[2]?'l':'s'}, verO=omVer(o);
+  if(!bits[3]&&(best.barDy||0)>=4.5)return {ok:false,why:'bent',q:q};
+  var bad=!bits[3]?{ok:false,why:'old',q:q}:ver.s<o.n?{ok:false,why:'small',ver:ver,need:verO.s,q:q}:ver.c<o.c?{ok:false,why:'fewch',ver:ver,q:q}:null;
   /* marks hard to see (shadow, glare) and not matching this exam: read it as this exam's sheet, and keep that only if it reads cleanly */
-  if(bad||(weak&&(ver.s!==verO.s||ver.c!==verO.c||ver.p!==verO.p))){
-    if(!weak)return bad;
+  if(bad||((weak||three)&&(ver.s!==verO.s||ver.c!==verO.c||ver.p!==verO.p))){
+    if(!weak&&!three)return bad;
     var r2=omReadAt(img,o,g,best,verO,q);
     if(r2.ok&&!r2.idFl.length&&r2.fl.length<=Math.max(3,o.n*0.2)&&(o.k===1||(r2.set&&!r2.setFl))){r2.verGuess=true; return r2;}
     if(bad)return bad;}
   return omReadAt(img,o,g,best,ver,q);
 }
+/* A bent or folded page: the four corners still lie where they should, but the middle of the sheet has moved (a page rising
+   toward the camera spreads outward, a fold shifts the rows on each side of it). The printed boxes are a fine grid in known places,
+   so each small block of rows is nudged until its box outlines and marks sit where the photo shows them. The nudges, smoothed and
+   pinned to zero at the corners, are then applied to every point read from the sheet. Up to 2.5 mm each way; a flat page gets
+   nudges of about nothing, and its reading is unchanged. */
+function omInt(g,W,H){
+  if(omInt.g===g)return omInt.I; var W1=W+1, I=new Uint32Array(W1*(H+1)), x, y;
+  for(y=0;y<H;y++){var rs=0; for(x=0;x<W;x++){rs+=g[y*W+x]; I[(y+1)*W1+x+1]=I[y*W1+x+1]+rs;}} omInt.g=g; omInt.I=I; return I;
+}
+function omField(g,W,H,Hm,L){
+  /* Measured from the corners inward, each millimetre of nudge paid for by a clearly better fit. The corners never move. Each block of boxes is looked for only within 1.5 mm of where its
+     already-placed neighbours say it should be: a bend changes little from one block to the next, while one row or one box off is
+     5 to 7 mm away, out of reach. A blurred photo, whose outlines barely show, keeps its blocks where the corners put them. */
+  var I=omInt(g,W,H), W1=W+1;
+  var mean=function(x,y,r){var xa=Math.round(x-r), xb=Math.round(x+r)+1, ya=Math.round(y-r), yb=Math.round(y+r)+1; if(xa<0||ya<0||xb>W||yb>H)return -1;
+    return 255-(I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa])/((xb-xa)*(yb-ya));};
+  var p0=omMap(Hm,L.W/2,L.H/2), p1=omMap(Hm,L.W/2+1,L.H/2), mm=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]); if(!(mm>1.2))return null;
+  var groups=[], G=3, i, j;
+  for(var c=0;c<L.C;c++)for(var r0=0;r0<L.rows;r0+=G){var rows=[]; for(i=r0;i<Math.min(L.rows,r0+G);i++){var k=c*L.rows+i; if(k<L.b.length)rows.push({y:L.b[k].y,xs:L.b[k].xs,bw:L.bw,bh:L.bh,gx:L.hp});} if(rows.length)groups.push(rows);}
+  [[0,2],[2,4],[4,6],[6,8],[8,10]].forEach(function(h){[L.id.x.slice(0,4),L.id.x.slice(4)].forEach(function(xs){var rows=[]; for(i=h[0];i<h[1];i++)rows.push({y:L.id.y[i],xs:xs,bw:L.id.bw,bh:L.id.bh,gx:5.0}); groups.push(rows);});});
+  groups.push([{y:L.sets[0].y,xs:L.sets.map(function(p){return p.x;}),bw:3.4,bh:4.8,gx:5.1}]);
+  var ro=Math.max(0.6,0.12*mm);
+  var blocks=groups.map(function(rows){
+    var cx=0,cy=0,n=0; rows.forEach(function(r){r.xs.forEach(function(x){cx+=x;cy+=r.y;n++;});}); cx/=n; cy/=n;
+    var a=omMap(Hm,cx,cy), ax=omMap(Hm,cx+1,cy), ay=omMap(Hm,cx,cy+1), J=[ax[0]-a[0],ay[0]-a[0],ax[1]-a[1],ay[1]-a[1]];
+    var P=function(x,y){return omMap(Hm,x,y);};
+    var cen=rows.map(function(r){return r.xs.map(function(x){return P(x,r.y);});}), gap=[], on=[], off=[];
+    rows.forEach(function(r){r.xs.forEach(function(x,j2){if(j2)gap.push(P(x-r.gx/2,r.y));
+      [-0.25,0.25].forEach(function(t){on.push(P(x-r.bw/2,r.y+t*r.bh),P(x+r.bw/2,r.y+t*r.bh),P(x+t*r.bw,r.y-r.bh/2),P(x+t*r.bw,r.y+r.bh/2));});
+      var gx=Math.max(0.5,(r.gx-r.bw)/2*0.8); off.push(P(x-r.bw/2-gx,r.y),P(x+r.bw/2+gx,r.y));});});
+    var rC=Math.max(1,rows[0].bw*0.3*mm), rG=Math.max(0.8,(rows[0].gx-rows[0].bw)*0.25*mm);
+    var score=function(dx,dy){var ox=J[0]*dx+J[1]*dy, oy=J[2]*dx+J[3]*dy, s=0, k, v, t, nn;
+      for(k=0;k<cen.length;k++){var mx=-1; for(var m=0;m<cen[k].length;m++){v=mean(cen[k][m][0]+ox,cen[k][m][1]+oy,rC); if(v>mx)mx=v;} s+=mx;} s/=cen.length;
+      t=0; nn=0; for(k=0;k<gap.length;k++){v=mean(gap[k][0]+ox,gap[k][1]+oy,rG); if(v>=0){t+=v;nn++;}} if(nn)s-=t/nn;
+      var a2=0,na=0,b2=0,nb=0; for(k=0;k<on.length;k++){v=mean(on[k][0]+ox,on[k][1]+oy,ro); if(v>=0){a2+=v;na++;}} for(k=0;k<off.length;k++){v=mean(off[k][0]+ox,off[k][1]+oy,ro); if(v>=0){b2+=v;nb++;}}
+      return na&&nb?s+3*(a2/na-b2/nb):-1e9;};
+    return {x:cx,y:cy,score:score,dx:0,dy:0,done:false};});
+  var fixed=[[0,0],[L.W,0],[L.W,L.H],[0,L.H]].map(function(p){return {x:p[0],y:p[1],dx:0,dy:0,done:true};});
+  var dC=function(b){return Math.min.apply(null,fixed.map(function(f){return Math.hypot(f.x-b.x,f.y-b.y);}));};
+  blocks.sort(function(a,b){return dC(a)-dC(b);});
+  var placed=fixed.slice(), reach=Math.max(L.pitch*G,L.W/L.C)*1.8;
+  var predict=function(b){var sw=0,sx=0,sy=0; placed.forEach(function(o){var d=Math.hypot(o.x-b.x,o.y-b.y); if(d>reach*2.5)return; var w=1/Math.pow(d+5,2); sw+=w; sx+=w*o.dx; sy+=w*o.dy;}); return sw?[sx/sw,sy/sw]:[0,0];};
+  /* nearest the corners first, each from its placed neighbours */
+  blocks.forEach(function(b){b.nb=blocks.filter(function(o){return o!==b&&Math.hypot(o.x-b.x,o.y-b.y)<reach;}); b.cnt=fixed.filter(function(f){return Math.hypot(f.x-b.x,f.y-b.y)<reach;}).length; b.dc=dC(b);});
+  for(var bi=0;bi<blocks.length;bi++){
+    var b=null; blocks.forEach(function(o){if(o.placed)return; if(!b||o.cnt>b.cnt||(o.cnt===b.cnt&&o.dc<b.dc))b=o;}); b.placed=true; b.nb.forEach(function(o){o.cnt++;});
+    var pr=predict(b), s0=b.score(pr[0],pr[1]), best={s:s0,x:pr[0],y:pr[1]}, dx, dy;
+    var cost=function(x,y){return 12*Math.hypot(x-pr[0],y-pr[1]);};
+    for(dy=-1.5;dy<=1.5+1e-9;dy+=0.25)for(dx=-1.5;dx<=1.5+1e-9;dx+=0.25){var v2=b.score(pr[0]+dx,pr[1]+dy)-cost(pr[0]+dx,pr[1]+dy); if(v2>best.s+1e-9)best={s:v2,x:pr[0]+dx,y:pr[1]+dy};}
+    var bx=best.x, by=best.y; for(dy=-0.25;dy<=0.25+1e-9;dy+=0.0625)for(dx=-0.25;dx<=0.25+1e-9;dx+=0.0625){var v3=b.score(bx+dx,by+dy)-cost(bx+dx,by+dy); if(v3>best.s+1e-9)best={s:v3,x:bx+dx,y:by+dy};}
+    /* barely better than the prediction: the prediction stands */
+    if(best.s-s0<1.5)best={x:pr[0],y:pr[1]};
+    b.dx=best.x; b.dy=best.y; placed.push(b);}
+  var fixd=placed.map(function(b){return {x:b.x,y:b.y,dx:b.dx,dy:b.dy};});
+  if(fixd.every(function(b){return Math.abs(b.dx)<0.2&&Math.abs(b.dy)<0.2;}))return null;
+  /* a grid every 2 mm over the sheet, each point a weighted mean of the nearest nudges */
+  var st2=2, nx=Math.ceil(L.W/st2)+3, ny=Math.ceil(L.H/st2)+3, GX=new Float32Array(nx*ny), GY=new Float32Array(nx*ny);
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){var x0=(i-1)*st2, y0=(j-1)*st2, sw=0, sx=0, sy=0;
+    for(var k2=0;k2<fixd.length;k2++){var o=fixd[k2], d2=(o.x-x0)*(o.x-x0)+(o.y-y0)*(o.y-y0)+4, w=1/(d2*d2); sw+=w; sx+=w*o.dx; sy+=w*o.dy;}
+    GX[j*nx+i]=sx/sw; GY[j*nx+i]=sy/sw;}
+  var F=function(x,y){var fx=x/st2+1, fy=y/st2+1; if(fx<0)fx=0; if(fy<0)fy=0; if(fx>nx-1.001)fx=nx-1.001; if(fy>ny-1.001)fy=ny-1.001;
+    var i0=Math.floor(fx), j0=Math.floor(fy), u=fx-i0, v=fy-j0, a0=j0*nx+i0;
+    return [GX[a0]*(1-u)*(1-v)+GX[a0+1]*u*(1-v)+GX[a0+nx]*(1-u)*v+GX[a0+nx+1]*u*v, GY[a0]*(1-u)*(1-v)+GY[a0+1]*u*(1-v)+GY[a0+nx]*(1-u)*v+GY[a0+nx+1]*u*v];};
+  F.blocks=fixd; return F;
+}
 var OM_SHE=40, OM_GAP=0.25;
 function omReadAt(img,o,g,best,ver,q){
   var W=img.width, H=img.height, L=omLayout(ver); var Hm=omH([[0,0],[L.W,0],[L.W,L.H],[0,L.H]],best.dst); if(!Hm)return {ok:false,why:'orientation',q:q};
+  /* the checks of a sheet read from three corners reuse the first reading's measure of the bend, so they test only the corner */
+  if(omField.use)Hm.F=omField.use; else if(!omField.skip){var F0=omField(g,W,H,Hm,L); if(F0){Hm.F=F0; var F1=null;
+    if(F1){var Fa=F0; Hm.F=function(x,y){var a=Fa(x,y), b=F1(x+a[0],y+a[1]); return [a[0]+b[0],a[1]+b[1]];};}}}
   var sc=best.sc;
   var DS=L.b.map(function(r){return r.xs.map(function(x){return omBoxS(g,W,H,Hm,x,r.y,L.bw,L.bh);});});
   var RG=DS.map(function(row){var b=row.map(function(x){return x.bg;}); return Math.max.apply(null,b)-Math.min.apply(null,b);});
@@ -5988,6 +6158,12 @@ function omReadAt(img,o,g,best,ver,q){
     row.forEach(function(x){var o=x.bg-rb; if(Math.abs(o)>4){x.v-=o; x.md-=o; x.ring-=o; x.s=x.s.map(function(z){return z-o;});}});});
   var D=DS.map(function(r){return r.map(function(x){return x.v;});});
   var IDV=L.id.x.map(function(x){return L.id.y.map(function(y){return omBox(g,W,H,Hm,x,y,L.id.bw,L.id.bh);});});
+  /* light that changes from top to bottom, or a fold's shadow across one row, darkens a whole row of ID digits. Each column is first
+     taken from its own middle (light changing from side to side), then each row from its second-lightest box: a real ID never
+     repeats one digit in seven columns, so each row is levelled to the others */
+  (function(){var med=function(a){a=a.slice().sort(function(x,y){return x-y;}); return a[a.length>>1];}, cm=IDV.map(med);
+    var rb=L.id.y.map(function(y,d){return IDV.map(function(c,j){return c[d]-cm[j];}).sort(function(a,b){return a-b;})[1];}), ref=med(rb);
+    rb.forEach(function(b,d){var ex=b-ref; if(Math.abs(ex)>3)IDV.forEach(function(c){c[d]-=ex;});});})();
   /* Each row is judged against its own middle box, which is paper: light falling unevenly across a row,
      or a shadow over part of the sheet, does not make an empty box look shaded. */
   function base(v){var a=v.slice().sort(function(x,y){return x-y;}), m=a.length>>1; return a.length%2?a[m]:(a[m-1]+a[m])/2;}
@@ -6068,7 +6244,9 @@ function omReadAt(img,o,g,best,ver,q){
     if(p.a==='-'||p.a==='*'||p.fl){idFl.push(j); idd+='?';} else idd+=p.a;});
   var flI={}; fl.forEach(function(f){flI[f.i]=1;});
   var bl=[]; ans.forEach(function(a,i){if(a==='-'&&!flI[i])bl.push(i);});
-  var r={ok:true,q:q,ver:ver,set:set,setFl:setFl,ans:ans,fl:fl,bl:bl,extra:extra,idd:idd,idFl:idFl,light:span<60,span:Math.round(span),rg:RG.slice(0,o.n)};
+  /* how far the bend moved the sheet's middle, at most, in mm */
+  var bend=0; if(Hm.F)for(var by=0;by<=L.H;by+=L.H/12)for(var bx2=0;bx2<=L.W;bx2+=L.W/12){var bd=Hm.F(bx2,by); bend=Math.max(bend,Math.hypot(bd[0],bd[1]));}
+  var r={ok:true,F:Hm.F||null,q:q,ver:ver,set:set,setFl:setFl,ans:ans,fl:fl,bl:bl,extra:extra,idd:idd,idFl:idFl,bend:Math.round(bend*10)/10,edge:Math.max(best.barDy||0,best.botDy||0),light:span<60,span:Math.round(span),rg:RG.slice(0,o.n)};
   try{r.nameImg=omCrop(g,W,H,Hm,L.name);}catch(e){}
   try{r.rowImg={}; fl.slice(0,15).map(function(f){return f.i;}).concat(bl.slice(0,40)).forEach(function(fi){var f={i:fi}, b0=L.b[f.i]; r.rowImg[f.i]=omCrop(g,W,H,Hm,{x0:b0.x0-0.5,x1:b0.x0+6.2+L.c*L.hp+0.5,y0:b0.y-L.pitch*0.62,y1:b0.y+L.pitch*0.62});});
     if(idFl.length)r.idImg=omCrop(g,W,H,Hm,{x0:0.5,x1:44,y0:L.id.top-1,y1:L.id.y[9]+L.id.ph*0.6});}catch(e){}
@@ -6212,8 +6390,9 @@ function omFrame(v){
 }
 function omWhyText(r){
   if(r.why==='old')return 'This is an old answer sheet with a QR code. Use the new sheet from Print answer sheets';
-  if(r.why==='small')return 'This is the '+r.ver.s+'-item sheet, but this exam has more items. Use the 100-item sheet';
+  if(r.why==='small')return 'This is the '+r.ver.s+'-item sheet, but this exam has more items. Use the '+(r.need||100)+'-item sheet';
   if(r.why==='fewch')return 'This sheet has choices A\u2013D only, but this exam uses A\u2013E. Print the A\u2013E sheet';
+  if(r.why==='bent')return 'The sheet is bent or folded too much. Flatten it (press the edges down, or lay a book along them) and take the photo again';
   if(r.why==='corners')return 'Fill the dashed box with the sheet, all four black corner squares in view (sideways is fine)';
   return 'Hold the sheet flat, in good light';
 }
@@ -6242,7 +6421,7 @@ function omGot(r,src){
   /* this session already saved another sheet with the same ID */
   var dupe=sid&&(OMS.log||[]).some(function(e){return e.sid===sid&&!e.undone;})&&!same;
   var fit=(sid&&(r.set||o.k===1))?omFit(it,r.ans,r.set||'A'):null;
-  var needs=!sid||r.fl.length||(config.omblank!==0&&(r.bl||[]).length)||r.setFl||(o.k>1&&!r.set)||!!prev||r.extra.length||dupe||!!(fit&&fit.best);
+  var needs=!sid||r.c3||r.bentFl||r.fl.length||(config.omblank!==0&&(r.bl||[]).length)||r.setFl||(o.k>1&&!r.set)||!!prev||r.extra.length||dupe||!!(fit&&fit.best);
   if(!needs&&OMS.auto){var sc=omSaveLogged(it,sid,r.set||'A',r.ans,r.nameImg); omBeep(true);
     omSay('ok',roster[sid].name+'  '+(sc===null?'saved':sc+' / '+o.n),'ID '+omIdFmt(r.idd)+(o.k>1?' \u00b7 Set '+r.set:'')+' \u00b7 '+(sc===null?'no answer key for set '+r.set+' yet':'saved')+' \u00b7 next sheet');
     if(src==='cam')SC.hold=performance.now()+1200; return;}
@@ -6287,9 +6466,15 @@ function omUndoSession(){
     logEv('grading','Undid '+n+' answer sheet'+(n===1?'':'s')+' checked for "'+it.n+'"');}
   fresh(); omList(); omSay('dup','Undone',n+' sheet'+(n===1?'':'s')+' put back as before');
 }
+/* the answers laid out in the sheet's own columns, so the teacher runs a finger down the sheet and the screen together */
+function omColsHtml(ans,o){var L=omLayout(omVer(o)), h='<div class="omcols" style="display:grid;grid-template-columns:repeat('+L.C+',minmax(0,1fr));gap:2px 12px;padding:8px 12px;margin:6px 0;border:1px solid var(--line,#ccc);border-radius:10px;font-size:14px">', c, i;
+  for(c=0;c<L.C;c++){h+='<div>'; for(i=c*L.rows;i<Math.min(o.n,(c+1)*L.rows);i++)h+='<div><span style="display:inline-block;min-width:2.2em;text-align:right;opacity:.65">'+(i+1)+'</span> <b>'+esc(ans[i]||'\u2013')+'</b></div>'; h+='</div>';}
+  return h+'</div>';}
 function omRevHtml(){
   var R=OMS.rev, it=OMS.it, o=omOf(it); if(!R)return '';
   var h='<div class="omrv">', w=R.who||{};
+  if(R.r.bentFl&&!R.r.c3)h+='<div class="omw" style="border-left:4px solid var(--warn,#C98A12);padding-left:8px"><b>This sheet is bent or folded.</b> It was read, but compare these answers with the sheet, column by column, before saving. Next time, flatten it first.</div>'+omColsHtml(R.ans,o);
+  if(R.r.c3)h+='<div class="omw" style="border-left:4px solid var(--warn,#C98A12);padding-left:8px"><b>One corner square was hidden</b> (a cable, a hand or a fold), so this sheet was read from the other three. Compare these answers with the sheet, column by column, before saving.</div>'+omColsHtml(R.ans,o);
   if(R.img)h+='<div class="omimg"><img alt="Name as written on the sheet" src="'+R.img+'"></div>';
   var idTxt='ID shaded: <b>'+esc(omIdFmt(R.r.idd))+'</b>'+(R.idImg?'<img class="omrowimg" alt="The ID box as photographed" src="'+R.idImg+'">':'');
   if(!R.sid){
@@ -6370,7 +6555,7 @@ function omPhotos(files){
   var it=GB.items[gbOpen]; if(!it||!files||!files.length)return; OMS.it=Object.assign({id:gbOpen},it); OMS.auto=config.omauto!==0; OMS.rev=null;
   OMQ=[]; OMP={n:files.length,ok:0,bad:[]}; var o=omOf(OMS.it), p=Promise.resolve();
   Array.prototype.forEach.call(files,function(f){p=p.then(function(){return omImg(f).then(function(img){
-    var r=omRead(img,o); if(!r.ok){OMP.bad.push(f.name+(r.why==='old'||r.why==='small'||r.why==='fewch'?' ('+omWhyText(r)+')':'')); return;}
+    var r=omRead(img,o); if(!r.ok){OMP.bad.push(f.name+(r.why==='old'||r.why==='small'||r.why==='fewch'||r.why==='bent'?' ('+omWhyText(r)+')':'')); return;}
     OMQ.push(r);});}).catch(function(){OMP.bad.push(f.name);});});
   omMsg('Reading '+files.length+' image'+(files.length===1?'':'s')+'\u2026');
   p.then(function(){omNextPhoto();});
@@ -6544,7 +6729,7 @@ function qzCheck(Q){
     var mm=qzMarks(P,it); it.mk=mm.u; it.some=mm.some; it.ix=mc.length; mc.push(it);
   });
   if(!mc.length)bad.push('No numbered questions with lettered choices were found. Number the questions "1." "2." and letter the choices "A." "B." in the text (not with Word\'s automatic numbering).');
-  if(mc.length>100)bad.push('The answer sheet holds up to 100 questions; this file has '+mc.length+'.');
+  if(mc.length>200)bad.push('The answer sheet holds up to 200 questions; this file has '+mc.length+'.');
   var secs={}; mc.forEach(function(it){secs[it.sec]=1;}); Q.nsec=Object.keys(secs).length;
   if(skip.length)warn.push('No. '+skip.slice(0,8).join(', ')+(skip.length>8?'\u2026':'')+' '+(skip.length===1?'has':'have')+' no choices, so '+(skip.length===1?'it stays':'they stay')+' where '+(skip.length===1?'it is':'they are')+' and '+(skip.length===1?'is':'are')+' not on the answer sheet.');
   var nums=mc.map(function(it){return it.num;}); if(nums.some(function(n,i){return n!==i+1;})&&!skip.length)warn.push('The numbers restart or skip (for example in a new test part). The answer sheet numbers run 1 to '+mc.length+' straight, so tell the class which answer-sheet number each part starts at, or number the questions straight through.');
@@ -6776,11 +6961,11 @@ var omKeyDraft={};
 function omCard(it,b){
   var o=omOf(it); if(!o)return '';
   var R=GB.res[it.id]||{}, nres=Object.keys(R).length, sets=OM_L.slice(0,o.k).split(''), mem=gbMembers(b,it,true);
-  var h='<div class="card"><h2>Answer sheets</h2><p class="mute" style="margin-top:0">'+o.n+' items, A\u2013'+OM_L[o.c-1]+(o.k>1?', sets '+sets.join(', '):'')+', half-page sheets on '+(o.p==='l'?'long':'short')+' bond. '+nres+' checked.</p>'+
+  var h='<div class="card"><h2>Answer sheets</h2><p class="mute" style="margin-top:0">'+o.n+' items, A\u2013'+OM_L[o.c-1]+(o.k>1?', sets '+sets.join(', '):'')+', '+(omVer(o).s===200?'whole-page':'half-page')+' sheets on '+(o.p==='l'?'long':'short')+' bond. '+nres+' checked.</p>'+
     '<div class="flex"><button class="btn" id="omcheck">Check answer sheets</button></div>'+
     '<div class="flex" style="margin-top:8px"><input type="number" id="omcopies" min="1" max="400" value="'+(omKeyDraft.copies||Math.max(2,mem.length+(mem.length%2)))+'" style="width:80px" aria-label="Copies"><button class="btn ghost" id="omprint">Print answer sheets</button><label class="opt" style="margin:0 0 0 auto"><input type="checkbox" id="omauto"'+(config.omauto!==0?' checked':'')+'>Save clear sheets by themselves</label></div>'+
     '<div class="flex" style="justify-content:flex-end;margin-top:4px"><label class="opt" style="margin:0"><input type="checkbox" id="omblank"'+(config.omblank!==0?' checked':'')+'>Show me every blank answer before saving</label></div>'+
-    '<p class="mute" style="margin:6px 0 0">One sheet for everyone: the '+omVer(o).s+'-item sheet, A\u2013'+OM_L[omVer(o).c-1]+', '+(o.p==='l'?'long':'short')+' bond, 2 per page. Students shade their school ID; photocopies are fine, and the same sheet works for any exam up to '+omVer(o).s+' items.</p>'+
+    '<p class="mute" style="margin:6px 0 0">One sheet for everyone: the '+omVer(o).s+'-item sheet, A\u2013'+OM_L[omVer(o).c-1]+', '+(o.p==='l'?'long':'short')+' bond, '+(omVer(o).s===200?'1 per page (a whole page each).':'2 per page.')+' Students shade their school ID; photocopies are fine, and the same sheet works for any exam up to '+omVer(o).s+' items.</p>'+
     omNoId(it)+
     '<label for="omf" style="margin-top:12px">Or check photos or scanned images of the sheets</label><input type="file" id="omf" accept="image/*" multiple>'+
     '<div id="ommsg" class="note" style="'+(OMS.msg?'border-left-color:'+(OMS.msg.bad?'var(--bad)':'var(--acc)'):'display:none')+'">'+(OMS.msg?esc(OMS.msg.t):'')+'</div><div id="omrev" class="omrev" style="display:'+(OMS.rev&&OMS.rev.src==='photo'?'block':'none')+'">'+(OMS.rev&&OMS.rev.src==='photo'?omRevHtml():'')+'</div>';
@@ -6794,7 +6979,9 @@ function omCard(it,b){
   h+='<h2 style="margin-top:16px">Answer key</h2><p class="mute" style="margin-top:0">Type the '+o.n+' answers in order, letters only (spaces are fine). Use * for a question that counts for everyone. Changing a key re-scores every sheet already checked.</p>';
   h+=sets.map(function(x){var v=omKeyDraft[x]!==undefined?omKeyDraft[x]:(o.keys&&o.keys[x])||'', clean=v.toUpperCase().replace(/[^A-H*]/g,'');
     return '<label for="omk_'+x+'">'+(o.k>1?'Set '+x:'Key')+' <span class="mute">('+clean.length+' of '+o.n+')</span></label><input type="text" id="omk_'+x+'" data-omk="'+x+'" value="'+esc(v)+'" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace;letter-spacing:.08em">';}).join('')+
-    '<div class="flex" style="margin-top:10px"><button class="btn ghost" id="omkeys">Save the key'+(o.k>1?'s':'')+'</button></div>';
+    '<div class="flex" style="margin-top:10px"><button class="btn ghost" id="omkeys">Save the key'+(o.k>1?'s':'')+'</button><button class="btn ghost" id="omkscan">Fill a key from a shaded sheet</button><input type="file" id="omkf" accept="image/*" style="display:none"></div>'+
+    '<p class="mute" style="margin:6px 0 0">Shade one sheet with the right answers'+(o.k>1?' and its set':'')+', take a photo of it, and the key is filled in for you to check and save.</p>';
+  var kc=nres?omKeyCheck(it):[]; if(kc.length)h+='<div class="note" style="margin-top:10px;border-left-color:var(--bad)"><b>Check the key:</b> '+kc.slice(0,8).map(function(x){return 'No. '+(x.i+1)+(o.k>1?' (set '+x.s+')':'')+': '+x.c+' of '+x.n+' students chose '+x.top+', but the key says '+x.k;}).join('; ')+(kc.length>8?'; and '+(kc.length-8)+' more':'')+'. If the key is wrong, fix it and save: every sheet is scored again.</div>';
   if(nres)h+=omAnalysis(it);
   return h+qzCard(it)+'</div>';
 }
@@ -6810,6 +6997,15 @@ function qzBack(o,a,s){
   m.split(',').forEach(function(e,pos){var p=e.split(':'), x=a[pos]||'-', j=OM_L.indexOf(x); out[Number(p[0])]=j>=0&&j<p[1].length?p[1][j]:x;});
   for(var i=0;i<out.length;i++)if(out[i]===undefined)out[i]='-';
   return out.join('');
+}
+/* a likely mistake in a key: at least 8 sheets of a set, and 60% or more of them chose one answer the key does not have */
+function omKeyCheck(it){
+  var o=omOf(it), R=GB.res[it.id]||{}, out=[]; if(!o)return out;
+  OM_L.slice(0,o.k).split('').forEach(function(s){var key=omKeyFor(it,s)||'', list=Object.keys(R).map(function(k){return R[k];}).filter(function(r){return (r.s||'A')===s&&r.a;});
+    if(list.length<8)return;
+    for(var i=0;i<o.n;i++){var k=key[i]; if(!k||k==='*')continue; var cnt={}; list.forEach(function(r){var a=String(r.a)[i]; if(OM_L.indexOf(a)>=0)cnt[a]=(cnt[a]||0)+1;});
+      var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]; if(top&&top!==k&&cnt[top]>=0.6*list.length)out.push({s:s,i:i,k:k,top:top,c:cnt[top],n:list.length});}});
+  return out;
 }
 function omAnalysis(it){
   var few=false;
@@ -6843,6 +7039,16 @@ function bindOmr(app){
   var qd=$('#qzdrop'); if(qd)qd.onclick=function(){var o=omOf(it), nom=Object.assign({},o); delete nom.qz; GB.items[it.id]=Object.assign({},GB.items[it.id],{om:nom});
     db.raw.merge('gbi',it.id,{om:{qz:db.del()}}).catch(wErr('Answer key change')); omKeyDraft={blank:omKeyDraft.blank}; fresh(); render(); toast('Each set\'s key can now be typed on its own');};
   bindQz(it);
+  /* a key from a sheet shaded with the right answers: filled in, never saved until the teacher saves it */
+  var kb=$('#omkscan'), kf=$('#omkf'); if(kb&&kf){kb.onclick=function(){kf.value=''; kf.click();};
+    kf.onchange=function(){var fl=kf.files&&kf.files[0]; if(!fl)return; var o=omOf(it); toast('Reading the key sheet\u2026');
+      omImg(fl).then(function(img){var r=omRead(img,o); if(!r.ok){toast(r.why==='corners'||r.why==='orientation'?'No answer sheet found in the photo. Take it again with all four corner squares in view':omWhyText(r)); return;}
+        var set=o.k>1?r.set:'A'; if(!set||r.setFl){toast('Shade the set box on the key sheet, then take the photo again'); return;}
+        var key=r.ans.slice(0,o.n).map(function(a){return OM_L.indexOf(a)>=0&&OM_L.indexOf(a)<o.c?a:'?';}).join('');
+        var unclear=[]; for(var i=0;i<o.n;i++)if(key[i]==='?')unclear.push(i+1); r.fl.forEach(function(f){if(f.i<o.n&&unclear.indexOf(f.i+1)<0)unclear.push(f.i+1);}); unclear.sort(function(a,b){return a-b;});
+        omKeyDraft[set]=key.replace(/(.{5})/g,'$1 ').trim(); render();
+        toast((o.k>1?'Set '+set+' key':'Key')+' filled in from the sheet. '+(unclear.length?'Fix No. '+unclear.slice(0,8).join(', ')+(unclear.length>8?'\u2026':'')+' (marked ? or unclear), then save':'Check it, then save'));
+      }).catch(function(){toast('That file could not be opened as a picture');});};}
   var ks=$('#omkeys'); if(ks)ks.onclick=function(){
     var o=omOf(it), keys=Object.assign({},o.keys||{}), bad=[];
     if(o.qz){var ok=String(omKeyDraft.ok!==undefined?omKeyDraft.ok:o.qz.ok||'').toUpperCase().replace(/[\s,.\-0-9]/g,'');
@@ -6944,7 +7150,7 @@ function gbFormHtml(b,t){
       '<label class="opt"><input type="radio" name="gfa" value="one"'+(f.all==='one'?' checked':'')+'>'+esc(b||'No block')+' only</label>'+
       '<label class="opt"><input type="radio" name="gfa" value="all"'+(f.all==='all'?' checked':'')+'>Every block</label>':'')+
     '<label class="opt" style="margin-top:14px"><input type="checkbox" id="gfo"'+(f.om&&f.om.on?' checked':'')+'><b>Check with printed answer sheets</b></label>'+
-    (f.om&&f.om.on?'<div class="tgrid"><div><label for="gfon">Number of items (up to 100)</label><input type="number" id="gfon" min="1" max="100" value="'+esc(f.om.n)+'"></div>'+
+    (f.om&&f.om.on?'<div class="tgrid"><div><label for="gfon">Number of items (up to 200)</label><input type="number" id="gfon" min="1" max="200" value="'+esc(f.om.n)+'"></div>'+
       '<div><label for="gfoc">Choices</label><select id="gfoc"><option value="4"'+(f.om.c!==5?' selected':'')+'>A to D</option><option value="5"'+(f.om.c===5?' selected':'')+'>A to E</option></select></div>'+
       '<div><label for="gfok">Sets</label><select id="gfok">'+[1,2,3,4,5,6,7,8].map(function(k){return '<option value="'+k+'"'+(f.om.k===k?' selected':'')+'>'+(k===1?'One set':k+' sets (A\u2013'+OM_L[k-1]+')')+'</option>';}).join('')+'</select></div>'+
       '<div><label for="gfop">Paper</label><select id="gfop"><option value="s"'+(f.om.p!=='l'?' selected':'')+'>Short bond, 2 sheets per page</option><option value="l"'+(f.om.p==='l'?' selected':'')+'>Long bond, 2 sheets per page</option></select></div></div>'+
@@ -6958,7 +7164,7 @@ function gbNewForm(c){
 function gbEditForm(id){var o=GB.items[id]; if(!o)return; var om=o.om&&o.om.n?o.om:null; gbForm={c:o.c,id:id,n:o.n||'',mx:String(o.mx||''),day:Number(o.day)||0,all:(o.b&&o.b.length>1)?'keep':((o.b&&o.b.length)?'one':'all'),om:{on:!!om,n:om?om.n:20,c:om?om.c:4,k:om?om.k:1,p:om?om.p:'s'}};}
 function gbFormSave(){
   var f=gbForm, t=gbTerm(), b=gbBlock(); if(!f||!db)return;
-  if(f.om&&f.om.on){var on=Math.round(Number(f.om.n)); if(!(on>=1&&on<=100)){toast('Answer sheets hold 1 to 100 items');return;} f.mx=String(on);}
+  if(f.om&&f.om.on){var on=Math.round(Number(f.om.n)); if(!(on>=1&&on<=200)){toast('Answer sheets hold 1 to 200 items');return;} f.mx=String(on);}
   var n=String(f.n||'').trim().slice(0,40), mx=Number(f.mx), day=Number(String(f.day||'').replace(/-/g,''))||0, ed=f.id?GB.items[f.id]:null;
   if(!n){toast('Give it a name');return;}
   if(!(mx>0)||!isFinite(mx)){toast('Enter the highest possible score');return;}
