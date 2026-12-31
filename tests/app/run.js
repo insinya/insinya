@@ -53,7 +53,7 @@ function runOne(s) {
   for (const r of results.filter(r => r.state === 'fail')) {
     const again = await runOne(r.s);
     if (again.state === 'ok') { r.state = 'ok'; r.note = 'passed only on a second run (first: ' + r.why + ')'; r.pass = again.pass; console.log('OK   ' + r.s.name + ' on a second run'); }
-    else console.log('FAIL ' + r.s.name + ' again: ' + again.why);
+    else { console.log('FAIL ' + r.s.name + ' again: ' + again.why); if (r.s.note) console.log('     ' + r.s.note); }
   }
   const ok = results.filter(r => r.state === 'ok'), bad = results.filter(r => r.state === 'fail'), skip = results.filter(r => r.state === 'skip');
   const summary = `${bad.length ? bad.length + ' of ' + results.length + ' FAILED' : 'All ' + ok.length + ' passed'}` + (skip.length ? `, ${skip.length} skipped (need the class record template)` : '') + `, ${ok.reduce((a, r) => a + r.pass, 0)} checks`;

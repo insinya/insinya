@@ -1228,18 +1228,6 @@
   "timeout": 1500
  },
  {
-  "name": "bent-pages",
-  "tier": "full",
-  "file": "bent-pages.js",
-  "args": [],
-  "env": "",
-  "min": 2,
-  "must": "ALL PASS",
-  "mustCount": 1,
-  "needs": "",
-  "timeout": 1800
- },
- {
   "name": "key-tools",
   "tier": "full",
   "file": "key-tools.js",
@@ -1262,18 +1250,6 @@
   "mustCount": 1,
   "needs": "",
   "timeout": 900
- },
- {
-  "name": "bent-pages-sweep",
-  "tier": "stress",
-  "file": "bent-pages.js",
-  "args": [],
-  "env": "KS=0.01,0.03,0.05",
-  "min": 2,
-  "must": "ALL PASS",
-  "mustCount": 1,
-  "needs": "",
-  "timeout": 1800
  },
  {
   "name": "hidden-corner-sweep-1",
@@ -1310,5 +1286,77 @@
   "mustCount": 1,
   "needs": "",
   "timeout": 900
+ },
+ {
+  "name": "bent-pages",
+  "tier": "full",
+  "file": "bent-pages.js",
+  "args": [],
+  "env": "KS=0.02,0.04,0.06",
+  "min": 2,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 1800
+ },
+ {
+  "name": "bent-pages-sweep",
+  "tier": "stress",
+  "file": "bent-pages.js",
+  "args": [],
+  "env": "KS=0.01,0.03,0.05",
+  "min": 2,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 1800
+ },
+ {
+  "name": "bent-pages-strong",
+  "tier": "stress",
+  "file": "bent-pages.js",
+  "args": [],
+  "env": "KS=0.065,0.07,0.08",
+  "min": 2,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 1800
+ },
+ {
+  "name": "bent-pages-unfamiliar",
+  "tier": "stress",
+  "file": "bent-pages.js",
+  "args": [],
+  "env": "STRICT_ONLY=1 SHAPES=dome-off,wave,quarters KS=0.04,0.06,0.07",
+  "min": 1,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 1800
+ },
+ {
+  "name": "bent-pages-blurred",
+  "tier": "stress",
+  "file": "bent-pages.js",
+  "args": [],
+  "env": "KS=0.04,0.06,0.07 BLUR=0.7 JQ=72",
+  "min": 2,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 1800
+ },
+ {
+  "name": "bent-pages-sharp",
+  "tier": "stress",
+  "file": "bent-pages.js",
+  "args": [],
+  "env": "KS=0.04,0.06,0.07 BLUR=0.3 JQ=90",
+  "min": 2,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 1800
  }
 ]
