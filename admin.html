@@ -1401,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2026-12-31 v98', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2026-12-31 v99', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -5996,10 +5996,10 @@ function omFix3(g,W,H,L,q,di){
 function om3steady(img,o,g,L,q,di,r){
   if(di<0)return; var side=Math.sqrt(Math.abs((q[0][0]-q[2][0])*(q[1][1]-q[3][1])-(q[1][0]-q[3][0])*(q[0][1]-q[2][1]))/2), e=side*0.007, seen={};
   r.fl.forEach(function(f){seen[f.i]=1;});
-  omField.use=r.F||null;
+  omField.use=r.F||null; var skip0=omField.skip; if(!r.F)omField.skip=true;
   try{[[e,0],[-e,0],[0,e],[0,-e]].forEach(function(d){if(!r.ok)return; var qq=q.slice(); qq[di]=[q[di][0]+d[0],q[di][1]+d[1]]; var r2=omRead1(img,o,g,L,qq,true);
     if(!r2.ok||r2.idd!==r.idd||r2.set!==r.set){r.ok=false; r.why='corners'; return;}
-    for(var i=0;i<o.n;i++)if(r2.ans[i]!==r.ans[i]&&!seen[i]){seen[i]=1; r.fl.push({i:i,a:r.ans[i],alt:r2.ans[i]||''});}});}finally{omField.use=null;}
+    for(var i=0;i<o.n;i++)if(r2.ans[i]!==r.ans[i]&&!seen[i]){seen[i]=1; r.fl.push({i:i,a:r.ans[i],alt:r2.ans[i]||''});}});}finally{omField.use=null; omField.skip=skip0;}
   r.fl.sort(function(a,b){return a.i-b.i;});
 }
 /* a page printed two sheets to a page and not cut, or another sheet beside it, shows more than four squares:
@@ -6009,6 +6009,18 @@ function omRead(img,o){
   /* a page bent so much that its edge moved 5.5 mm or more is not read: rows may have slipped a whole row; from 4.5 mm the teacher checks it */
   if(r.ok&&r.edge>=5.5)return {ok:false,why:'bent'};
   if(r.ok&&r.edge>=4.5)r.bentFl=true;
+  /* parts of the page the bend shape does not describe: many of them, or the ID or set among them, or any on a page bent 4 mm or more (most of a row), and the sheet is not read; the ID panel alone: checked on a page bent 1.5 mm, not read from 2.5 mm */
+  if(r.ok&&r.mis&&(r.mis.uneven||r.mis.n>Math.max(2,Math.floor(r.mis.ans*0.1))||((r.mis.n||r.mis.id)&&r.bend>=4)||(r.mis.id&&(r.mis.n||r.bend>=2.5))))return {ok:false,why:'bent'};
+  if(r.ok&&r.mis&&(r.mis.n||(r.mis.id&&r.bend>=1.5)))r.bentFl=true;
+  /* a bent page: read again with the bend measure 20% weaker and 20% stronger; rows that change are asked about */
+  if(r.ok&&r.F&&r.bend>2&&r.q&&!omField.use){var g2=omGray(img), L2=omLayout(omVer(o)), F=r.F, seen={}, moved=0;
+    r.fl.forEach(function(f){seen[f.i]=1;});
+    [0.8,1.2].forEach(function(k){if(!r.ok)return; omField.use=function(x,y){var d=F(x,y); return [d[0]*k,d[1]*k];};
+      var r2; try{r2=omRead1(img,o,g2,L2,r.q,!!r.c3);}finally{omField.use=null;}
+      if(!r2.ok||r2.idd!==r.idd||r2.set!==r.set){r.ok=false; return;}
+      for(var i=0;i<o.n;i++)if(r2.ans[i]!==r.ans[i]&&!seen[i]){seen[i]=1; moved++; r.fl.push({i:i,a:r.ans[i],alt:r2.ans[i]||''});}});
+    if(!r.ok||moved>Math.max(2,Math.floor(o.n*0.06)))return {ok:false,why:'bent'};
+    if(moved){r.fl.sort(function(a,b){return a.i-b.i;}); r.bentFl=true;}}
   return r;
 }
 function omRead3(img,o){
@@ -6089,7 +6101,8 @@ function omInt(g,W,H){
   if(omInt.g===g)return omInt.I; var W1=W+1, I=new Uint32Array(W1*(H+1)), x, y;
   for(y=0;y<H;y++){var rs=0; for(x=0;x<W;x++){rs+=g[y*W+x]; I[(y+1)*W1+x+1]=I[y*W1+x+1]+rs;}} omInt.g=g; omInt.I=I; return I;
 }
-function omField(g,W,H,Hm,L){
+/* v98's measure, from the corners inward: kept for a flat sheet whose corners were found a little off (a blurred or dim photo) */
+function omGrow(g,W,H,Hm,L){
   /* Measured from the corners inward, each millimetre of nudge paid for by a clearly better fit. The corners never move. Each block of boxes is looked for only within 1.5 mm of where its
      already-placed neighbours say it should be: a bend changes little from one block to the next, while one row or one box off is
      5 to 7 mm away, out of reach. A blurred photo, whose outlines barely show, keeps its blocks where the corners put them. */
@@ -6144,6 +6157,117 @@ function omField(g,W,H,Hm,L){
     var i0=Math.floor(fx), j0=Math.floor(fy), u=fx-i0, v=fy-j0, a0=j0*nx+i0;
     return [GX[a0]*(1-u)*(1-v)+GX[a0+1]*u*(1-v)+GX[a0+nx]*(1-u)*v+GX[a0+nx+1]*u*v, GY[a0]*(1-u)*(1-v)+GY[a0+1]*u*(1-v)+GY[a0+nx]*(1-u)*v+GY[a0+nx+1]*u*v];};
   F.blocks=fixd; return F;
+}
+/* the same photo, sheet and corners give the same bend: a reading tried again reuses it */
+function omField(g,W,H,Hm,L){
+  var key=L.v.s+L.v.p+L.v.c+':'+Hm.slice(0,9).map(function(x){return x.toPrecision(7);}).join(',');
+  if(omField.cg===g&&omField.cache&&omField.cache.hasOwnProperty(key)){omField.last=omField.cache[key].last; return omField.cache[key].F;}
+  var F=omField1(g,W,H,Hm,L); if(omField.cg!==g){omField.cg=g; omField.cache={};} omField.cache[key]={F:F,last:omField.last}; return F;
+}
+function omField1(g,W,H,Hm,L){
+  /* A bent page as one smooth shape: a bulge, a curl along or across the sheet, and a fold line either way, all pinned at the four
+     corners. The page rises toward the camera, so each point moves away from the point under the camera by height/(1-height).
+     The shape that lines up the most boxes over the whole sheet is found; one region cannot slip a row on its own, since the shape
+     must fit everywhere at once. Then each block of boxes may move up to 1 mm more, for what the shape misses (less than half a
+     row, so never a row). A block that fits one row or one box off nearly as well is reported, and its rows are asked about. */
+  var I=omInt(g,W,H), W1=W+1;
+  var mean=function(x,y,r){var xa=Math.round(x-r), xb=Math.round(x+r)+1, ya=Math.round(y-r), yb=Math.round(y+r)+1; if(xa<0||ya<0||xb>W||yb>H)return -1;
+    return 255-(I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa])/((xb-xa)*(yb-ya));};
+  var p0=omMap(Hm,L.W/2,L.H/2), p1=omMap(Hm,L.W/2+1,L.H/2), mm=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]); if(!(mm>1.2))return null;
+  var groups=[], G=3, i, j;
+  for(var c=0;c<L.C;c++)for(var r0=0;r0<L.rows;r0+=G){var rows=[], items=[]; for(i=r0;i<Math.min(L.rows,r0+G);i++){var k=c*L.rows+i; if(k<L.b.length){rows.push({y:L.b[k].y,xs:L.b[k].xs,bw:L.bw,bh:L.bh,gx:L.hp}); items.push(k);}} if(rows.length)groups.push({rows:rows,items:items});}
+  [[0,2],[2,4],[4,6],[6,8],[8,10]].forEach(function(h){[L.id.x.slice(0,4),L.id.x.slice(4)].forEach(function(xs){var rows=[]; for(i=h[0];i<h[1];i++)rows.push({y:L.id.y[i],xs:xs,bw:L.id.bw,bh:L.id.bh,gx:5.0}); groups.push({rows:rows,id:true});});});
+  groups.push({rows:[{y:L.sets[0].y,xs:L.sets.map(function(p){return p.x;}),bw:3.4,bh:4.8,gx:5.1}],id:true});
+  var ro=Math.max(0.6,0.12*mm);
+  var blocks=groups.map(function(gr){var rows=gr.rows;
+    var cx=0,cy=0,n=0; rows.forEach(function(r){r.xs.forEach(function(x){cx+=x;cy+=r.y;n++;});}); cx/=n; cy/=n;
+    var a=omMap(Hm,cx,cy), ax=omMap(Hm,cx+1,cy), ay=omMap(Hm,cx,cy+1), J=[ax[0]-a[0],ay[0]-a[0],ax[1]-a[1],ay[1]-a[1]];
+    var P=function(x,y){return omMap(Hm,x,y);};
+    var cen=rows.map(function(r){return r.xs.map(function(x){return P(x,r.y);});}), gap=[], on=[], off=[];
+    rows.forEach(function(r){r.xs.forEach(function(x,j2){if(j2)gap.push(P(x-r.gx/2,r.y));
+      [-0.25,0.25].forEach(function(t){on.push(P(x-r.bw/2,r.y+t*r.bh),P(x+r.bw/2,r.y+t*r.bh),P(x+t*r.bw,r.y-r.bh/2),P(x+t*r.bw,r.y+r.bh/2));});
+      var gx=Math.max(0.5,(r.gx-r.bw)/2*0.8); off.push(P(x-r.bw/2-gx,r.y),P(x+r.bw/2+gx,r.y));});});
+    var rC=Math.max(1,rows[0].bw*0.3*mm), rG=Math.max(0.8,(rows[0].gx-rows[0].bw)*0.25*mm);
+    /* fast: the shaded marks only (for the broad search); otherwise the box outlines too */
+    var score=function(dx,dy,fast){var ox=J[0]*dx+J[1]*dy, oy=J[2]*dx+J[3]*dy, s=0, k, v, t, nn;
+      for(k=0;k<cen.length;k++){var mx=-1; for(var m=0;m<cen[k].length;m++){v=mean(cen[k][m][0]+ox,cen[k][m][1]+oy,rC); if(v>mx)mx=v;} s+=mx;} s/=cen.length;
+      t=0; nn=0; for(k=0;k<gap.length;k++){v=mean(gap[k][0]+ox,gap[k][1]+oy,rG); if(v>=0){t+=v;nn++;}} if(nn)s-=t/nn;
+      if(fast)return s;
+      var a2=0,na=0,b2=0,nb=0; for(k=0;k<on.length;k++){v=mean(on[k][0]+ox,on[k][1]+oy,ro); if(v>=0){a2+=v;na++;}} for(k=0;k<off.length;k++){v=mean(off[k][0]+ox,off[k][1]+oy,ro); if(v>=0){b2+=v;nb++;}}
+      return na&&nb?s+3*(a2/na-b2/nb):-1e9;};
+    var rp=rows.length>1?Math.abs(rows[1].y-rows[0].y):rows[0].bh*1.3;
+    return {x:cx,y:cy,score:score,rp:rp,cp:rows[0].gx,items:gr.items||[],id:!!gr.id};});
+  /* the point under the camera, on the sheet */
+  var sq=[[0,0],[L.W,0],[L.W,L.H],[0,L.H]], Hi=omH(sq.map(function(p){return omMap(Hm,p[0],p[1]);}),sq); if(!Hi)return null;
+  var cc=omMap(Hi,W/2,H/2); cc=[Math.max(-L.W,Math.min(2*L.W,cc[0])),Math.max(-L.H,Math.min(2*L.H,cc[1]))];
+  var S=function(t){return Math.sin(Math.PI*Math.min(1,Math.max(0,t)));}, T=function(t,t0){t=Math.min(1,Math.max(0,t)); return t<t0?t/t0:(1-t)/(1-t0);};
+  /* a bulge, its lean to either side, curls along and across, and a fold line either way */
+  var S2=function(t){return Math.sin(2*Math.PI*Math.min(1,Math.max(0,t)));};
+  var zOf=function(Pm,x,y){var u=x/L.W, v=y/L.H; return Pm[0]*S(u)*S(v)+Pm[1]*S(u)+Pm[2]*S(v)+Pm[3]*T(u,Pm[5])+Pm[4]*T(v,Pm[6])+Pm[7]*S2(u)*S(v)+Pm[8]*S(u)*S2(v);};
+  var dOf=function(Pm,x,y){var z=Math.max(-0.3,Math.min(0.3,zOf(Pm,x,y))), k=z/(1-z); return [(x-cc[0])*k,(y-cc[1])*k];};
+  var obj=function(Pm,fast){var t=0; for(var q=0;q<blocks.length;q++){var b=blocks[q], d=dOf(Pm,b.x,b.y), v=b.score(d[0],d[1],fast); t+=v<-1e8?-300:v;} return t;};
+  var Pm=[0,0,0,0,0,0.5,0.5,0,0], s0f=obj(Pm), s0=s0f, best=s0, rd, a, v, AMP=[0,1,2,3,4,7,8];
+  /* most sheets lie flat: a slight bend of each kind is tried first, and if none lines up clearly more boxes, the full search is skipped */
+  var probe=0; AMP.forEach(function(ii){[-0.02,0.02].forEach(function(z){var Q=Pm.slice(); Q[ii]=z; probe=Math.max(probe,obj(Q)-s0f);});});
+  var flat=probe<2*blocks.length;
+  for(rd=0;rd<4&&!flat;rd++){var before=best;
+    for(var ai=0;ai<AMP.length;ai++){i=AMP[ai];var bx=Pm[i]; for(a=-0.04;a<=0.12+1e-9;a+=0.01){if(Math.abs(a-bx)<1e-9)continue; Pm[i]=a; v=obj(Pm); if(v>best+1e-9){best=v;bx=a;}} Pm[i]=bx;
+      if(i>=3&&Pm[i]){var ti=i+2, bt=Pm[ti]; for(a=0.25;a<=0.75+1e-9;a+=0.05){Pm[ti]=a; v=obj(Pm); if(v>best+1e-9){best=v;bt=a;}} Pm[ti]=bt;}}
+    if(best<=before+1e-9)break;}
+  for(var st=0.005;st>=0.00125&&!flat;st/=2){var imp=true; while(imp){imp=false; for(i=0;i<9;i++){var sz=(i===5||i===6)?st*4:st; [sz,-sz].forEach(function(dl){Pm[i]+=dl; var v2=obj(Pm); if(v2>best+1e-9){best=v2;imp=true;} else Pm[i]-=dl;});}}}
+  /* no shape lines up clearly more boxes than the flat sheet: the sheet is taken as flat */
+  /* the safety net: around where each block will be read, up to 2.5 mm (less than half a row, so never a row) a clearly better fit
+     means the page bends in a way the shape does not describe there: its rows are asked about, and many such blocks, or the ID or
+     set among them, and the sheet is not read. The bar is above what uneven light gives on a flat photo. */
+  var misfit=function(fx){omField.last={items:[],n:0,id:false,ans:0}; blocks.forEach(function(b,q){var f=fx(b,q), sF=b.score(f[0],f[1]), bs=-1e9, bx=0, by=0, dx, dy;
+      for(dy=-2.5;dy<=2.5+1e-9;dy+=0.5)for(dx=-2.5;dx<=2.5+1e-9;dx+=0.5){var v3=b.score(f[0]+dx,f[1]+dy); if(v3>bs){bs=v3;bx=dx;by=dy;}}
+      if(!b.id)omField.last.ans++;
+      if(bs-sF>=45&&Math.hypot(bx,by)>=1){if(b.id)omField.last.id=true; else {omField.last.n++; omField.last.items=omField.last.items.concat(b.items);}}});};
+  /* flat, with its corners found a little off: v98's measure from the corners inward, kept only with the proof that the page is
+     flat (one even shift explains it); returns the measure, or null */
+  var tryFlat=function(){var Gf=omGrow(g,W,H,Hm,L); if(!Gf)return null;
+
+      /* the proof that the page is flat: corners found a little off shift the whole sheet one even way (a slight perspective warp); a bend shifts one part and not another. One even shift must explain every block to within 1 mm, else not read. */
+      /* a perspective warp (what corners found a little off do to a flat sheet), fitted to every block by least squares */
+      var pts=blocks.map(function(b){var d=Gf(b.x,b.y); return [b.x/L.W,b.y/L.H,(b.x+d[0])/L.W,(b.y+d[1])/L.H];});
+      var N=[], Y=[], q, r, c2;
+      for(r=0;r<8;r++){N.push([0,0,0,0,0,0,0,0]); Y.push(0);}
+      pts.forEach(function(q){var X=q[0], Yy=q[1], u=q[2], v=q[3];
+        [[X,Yy,1,0,0,0,-u*X,-u*Yy,u],[0,0,0,X,Yy,1,-v*X,-v*Yy,v]].forEach(function(row){for(var i2=0;i2<8;i2++){for(var j2=0;j2<8;j2++)N[i2][j2]+=row[i2]*row[j2]; Y[i2]+=row[i2]*row[8];}});});
+      var h=(function(){var m=N.map(function(rw,k){return rw.concat([Y[k]]);}), n8=8;
+        for(var c3=0;c3<n8;c3++){var pv=c3; for(var r2=c3+1;r2<n8;r2++)if(Math.abs(m[r2][c3])>Math.abs(m[pv][c3]))pv=r2; var t3=m[c3]; m[c3]=m[pv]; m[pv]=t3; if(Math.abs(m[c3][c3])<1e-12)return null;
+          for(var r3=0;r3<n8;r3++)if(r3!==c3){var f3=m[r3][c3]/m[c3][c3]; for(var k3=c3;k3<=n8;k3++)m[r3][k3]-=f3*m[c3][k3];}}
+        return m.map(function(rw,k){return rw[n8]/rw[k];});})();
+      var worst=0;
+      if(h)pts.forEach(function(q){var w=h[6]*q[0]+h[7]*q[1]+1, u=(h[0]*q[0]+h[1]*q[1]+h[2])/w, v=(h[3]*q[0]+h[4]*q[1]+h[5])/w; worst=Math.max(worst,Math.hypot((q[2]-u)*L.W,(q[3]-v)*L.H));}); else worst=99;
+      omField.flatProof=worst;
+      if(worst>1)return null;
+      Gf.grow=true; return Gf;};
+  omField.dbg={gain:Math.round(best-s0),nb:blocks.length,shape:Pm.map(function(x){return Math.round(x*1000)/1000;})};
+  if(best-s0f<4*blocks.length){misfit(function(){return [0,0];});
+    /* flat, but parts sit a little off: v98's measure from the corners inward, then the same check again */
+    if(omField.last.n||omField.last.id){var Gf=tryFlat(); if(!Gf){omField.last={items:[],n:99,id:true,ans:1,uneven:true}; return null;} misfit(function(b){return Gf(b.x,b.y);}); return Gf;}
+    return null;}
+  /* each block: up to 1 mm more, each mm paid for by a clearly better fit */
+  var res=blocks.map(function(b){var pr=dOf(Pm,b.x,b.y), sp=b.score(pr[0],pr[1]), bb={s:sp,x:pr[0],y:pr[1]}, dx, dy;
+    var cost=function(x,y){return 12*Math.hypot(x-pr[0],y-pr[1]);};
+    for(dy=-1;dy<=1+1e-9;dy+=0.25)for(dx=-1;dx<=1+1e-9;dx+=0.25){var v2=b.score(pr[0]+dx,pr[1]+dy)-cost(pr[0]+dx,pr[1]+dy); if(v2>bb.s+1e-9)bb={s:v2,x:pr[0]+dx,y:pr[1]+dy};}
+    if(bb.s-sp<1.5)bb={s:sp,x:pr[0],y:pr[1]};
+    var fin=b.score(bb.x,bb.y), al=Math.max(b.score(bb.x,bb.y+b.rp),b.score(bb.x,bb.y-b.rp),b.score(bb.x+b.cp,bb.y),b.score(bb.x-b.cp,bb.y));
+    return {x:b.x,y:b.y,dx:bb.x,dy:bb.y,amb:Math.hypot(bb.x,bb.y)>1.5&&al>=fin-2,items:b.items,id:b.id};});
+  misfit(function(b,q){return [res[q].dx,res[q].dy];});
+  if(omField.last.n||omField.last.id){var keep=omField.last, Gf2=tryFlat(); if(Gf2){misfit(function(b){return Gf2(b.x,b.y);}); if(!omField.last.n&&!omField.last.id)return Gf2;} omField.last=keep;}
+  var fixd=res.concat(sq.map(function(p){return {x:p[0],y:p[1],dx:0,dy:0};}));
+  var st2=2, nx=Math.ceil(L.W/st2)+3, ny=Math.ceil(L.H/st2)+3, GX=new Float32Array(nx*ny), GY=new Float32Array(nx*ny);
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){var x0=(i-1)*st2, y0=(j-1)*st2, sw=0, sx=0, sy=0;
+    for(var k2=0;k2<fixd.length;k2++){var o=fixd[k2], d2=(o.x-x0)*(o.x-x0)+(o.y-y0)*(o.y-y0)+4, w=1/(d2*d2); sw+=w; sx+=w*o.dx; sy+=w*o.dy;}
+    GX[j*nx+i]=sx/sw; GY[j*nx+i]=sy/sw;}
+  var F=function(x,y){var fx=x/st2+1, fy=y/st2+1; if(fx<0)fx=0; if(fy<0)fy=0; if(fx>nx-1.001)fx=nx-1.001; if(fy>ny-1.001)fy=ny-1.001;
+    var i0=Math.floor(fx), j0=Math.floor(fy), u=fx-i0, v=fy-j0, a0=j0*nx+i0;
+    return [GX[a0]*(1-u)*(1-v)+GX[a0+1]*u*(1-v)+GX[a0+nx]*(1-u)*v+GX[a0+nx+1]*u*v, GY[a0]*(1-u)*(1-v)+GY[a0+1]*u*(1-v)+GY[a0+nx]*(1-u)*v+GY[a0+nx+1]*u*v];};
+  F.blocks=res; F.shape=Pm.map(function(x){return Math.round(x*1000)/1000;});
+  F.ambItems=[]; F.ambId=false; res.forEach(function(b){if(b.amb){if(b.id)F.ambId=true; else F.ambItems=F.ambItems.concat(b.items);}});
+  return F;
 }
 var OM_SHE=40, OM_GAP=0.25;
 function omReadAt(img,o,g,best,ver,q){
@@ -6246,7 +6370,9 @@ function omReadAt(img,o,g,best,ver,q){
   var bl=[]; ans.forEach(function(a,i){if(a==='-'&&!flI[i])bl.push(i);});
   /* how far the bend moved the sheet's middle, at most, in mm */
   var bend=0; if(Hm.F)for(var by=0;by<=L.H;by+=L.H/12)for(var bx2=0;bx2<=L.W;bx2+=L.W/12){var bd=Hm.F(bx2,by); bend=Math.max(bend,Math.hypot(bd[0],bd[1]));}
-  var r={ok:true,F:Hm.F||null,q:q,ver:ver,set:set,setFl:setFl,ans:ans,fl:fl,bl:bl,extra:extra,idd:idd,idFl:idFl,bend:Math.round(bend*10)/10,edge:Math.max(best.barDy||0,best.botDy||0),light:span<60,span:Math.round(span),rg:RG.slice(0,o.n)};
+  var mf=omField.use?null:omField.last; omField.last=null;
+  if(mf)mf.items.forEach(function(i){if(i<o.n&&!fl.some(function(f){return f.i===i;}))fl.push({i:i,a:ans[i],alt:''});}); fl.sort(function(a,b){return a.i-b.i;});
+  var r={mis:mf?{n:mf.n,id:mf.id,ans:mf.ans,uneven:!!mf.uneven}:null,ok:true,F:Hm.F||null,q:q,ver:ver,set:set,setFl:setFl,ans:ans,fl:fl,bl:bl,extra:extra,idd:idd,idFl:idFl,bend:Math.round(bend*10)/10,edge:Math.max(best.barDy||0,best.botDy||0),light:span<60,span:Math.round(span),rg:RG.slice(0,o.n)};
   try{r.nameImg=omCrop(g,W,H,Hm,L.name);}catch(e){}
   try{r.rowImg={}; fl.slice(0,15).map(function(f){return f.i;}).concat(bl.slice(0,40)).forEach(function(fi){var f={i:fi}, b0=L.b[f.i]; r.rowImg[f.i]=omCrop(g,W,H,Hm,{x0:b0.x0-0.5,x1:b0.x0+6.2+L.c*L.hp+0.5,y0:b0.y-L.pitch*0.62,y1:b0.y+L.pitch*0.62});});
     if(idFl.length)r.idImg=omCrop(g,W,H,Hm,{x0:0.5,x1:44,y0:L.id.top-1,y1:L.id.y[9]+L.id.ph*0.6});}catch(e){}
