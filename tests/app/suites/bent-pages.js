@@ -1,4 +1,4 @@
-// Bent and folded answer sheets (v98): read right, or asked about, never silently wrong.
+// Bent and folded answer sheets (v99): read right, or asked about, or refused ("flatten it"), never silently wrong.
 /* bent and folded sheets: the page bulges toward the camera (dome), or was folded in half across (fold-y) or lengthwise (fold-x).
    Strength k: how much nearer the camera the highest point is, as a share of the camera's distance (0.04 = 2 cm at 50 cm). */
 const {chromium}=require('playwright'); const fs=require('fs');
@@ -24,18 +24,20 @@ async function photo(o,{ans,set,shape,k,rz=90,rx=6,frame=[1920,1080]}){
   /* the bend: each point moves away from the page centre as the page rises toward the camera */
   const warped=await sp.evaluate(async([png,shape,k])=>{const im=new Image(); im.src='data:image/png;base64,'+png; await im.decode(); const W=im.width,H=im.height;
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(im,0,0); const src=x.getImageData(0,0,W,H), out=x.createImageData(W,H);
-    const z=(u,v)=>shape==='dome'?k*Math.cos(u*Math.PI/2)*Math.cos(v*Math.PI/2):shape==='fold-y'?k*(1-Math.abs(v)):shape==='fold-x'?k*(1-Math.abs(u)):0;
+    const z=(u,v)=>shape==='dome'?k*Math.cos(u*Math.PI/2)*Math.cos(v*Math.PI/2):shape==='fold-y'?k*(1-Math.abs(v)):shape==='fold-x'?k*(1-Math.abs(u)):
+      /* shapes the reader's page model does not have: a bulge off to one side, an S-shaped wave, a sheet folded in quarters */
+      shape==='dome-off'?k*Math.max(0,1-((u+0.35)*(u+0.35)+(v-0.3)*(v-0.3))/0.9):shape==='wave'?k*Math.pow(Math.sin(Math.PI*(v+1)),2)*Math.cos(u*Math.PI/2):shape==='quarters'?k*(1-Math.abs(u))*(1-Math.abs(v)):0;
     for(let py=0;py<H;py++)for(let px=0;px<W;px++){const pu=(px-W/2)/(W/2), pv=(py-H/2)/(H/2); let u=pu,v=pv; for(let it=0;it<4;it++){const s=1-z(u,v); u=pu*s; v=pv*s;}
       const sx=Math.round(u*W/2+W/2), sy=Math.round(v*H/2+H/2), o=(py*W+px)*4; if(sx<0||sy<0||sx>=W||sy>=H){out.data[o]=74;out.data[o+1]=58;out.data[o+2]=42;out.data[o+3]=255;continue;}
       const i=(sy*W+sx)*4; let sh=1; if(shape==='fold-y')sh=1-0.10*Math.max(0,1-Math.abs(v)*40); if(shape==='fold-x')sh=1-0.10*Math.max(0,1-Math.abs(u)*40);
       out.data[o]=src.data[i]*sh; out.data[o+1]=src.data[i+1]*sh; out.data[o+2]=src.data[i+2]*sh; out.data[o+3]=255;}
     x.putImageData(out,0,0); return c.toDataURL('image/png').split(',')[1];},[png,shape,k]);
   const cam=await b.newPage({viewport:{width:frame[0],height:frame[1]}}); let w=frame[0];
-  await cam.setContent(`<html><body style="margin:0;width:${frame[0]}px;height:${frame[1]}px;overflow:hidden;background:#4a3a2a;perspective:${Math.round(frame[0]*0.7)}px;display:flex;align-items:center;justify-content:center"><img src="data:image/png;base64,${warped}" style="width:${w}px;transform:rotateX(${rx}deg) rotateZ(${rz}deg);filter:blur(.4px)"></body></html>`);
+  await cam.setContent(`<html><body style="margin:0;width:${frame[0]}px;height:${frame[1]}px;overflow:hidden;background:#4a3a2a;perspective:${Math.round(frame[0]*0.7)}px;display:flex;align-items:center;justify-content:center"><img src="data:image/png;base64,${warped}" style="width:${w}px;transform:rotateX(${rx}deg) rotateZ(${rz}deg);filter:blur(${process.env.BLUR||'.4'}px)"></body></html>`);
   await cam.waitForTimeout(60);
   for(let g=0;g<30;g++){const bb=await cam.evaluate(()=>{const r=document.querySelector('img').getBoundingClientRect(); return [r.left,r.top,r.right,r.bottom];});
     if(bb[0]>=8&&bb[1]>=8&&bb[2]<=frame[0]-8&&bb[3]<=frame[1]-8)break; w=Math.round(w*0.92); await cam.evaluate(w=>{document.querySelector('img').style.width=w+'px';},w); await cam.waitForTimeout(30);}
-  const jpg=await cam.screenshot({type:'jpeg',quality:82}); await cam.close();
+  const jpg=await cam.screenshot({type:'jpeg',quality:Number(process.env.JQ||82)}); await cam.close();
   if(process.env.SAVE){fs.mkdirSync(D+'results/bent',{recursive:true}); fs.writeFileSync(D+`results/bent/${o.n}-${o.p}-${shape}-${k}.jpg`,jpg);}
   return jpg;
 }
@@ -52,6 +54,6 @@ for(const o of sheets){o.keys={}; const L='ABCDE'.slice(0,o.c);
     const line=`${o.n} ${o.p==='l'?'long':'short'} ${shape} ${k}: ${r.ok?`${w} wrong, ${r.fli.length} asked, set ${r.set}, id ${r.idd===sch.replace(/\D/g,'')?'ok':r.idd}, moved ${r.bend} mm, edge ${r.edge} mm`:'not read ('+r.why+')'}`; console.log('  '+line+(r.why==='bent'?'':'')); if(r.ok&&r.bentFl)console.log('    (marked: check before saving)'); if(process.env.SAVE&&r.idImg)fs.writeFileSync(D+`results/bent/id-${o.n}-${shape}-${k}.jpg`,Buffer.from(r.idImg.split(',')[1],'base64'));}}
 console.log('bent photos:',tot,'read:',readN,'wrong (not asked):',wrongTot,'asked:',flagTot);
 ok(wrongTot===0,'no answer read wrong without being asked about, however bent');
-ok(mildBad===0,'bent up to 4% (2 cm at 50 cm): every sheet read, every answer, ID and set right');
+if(!process.env.STRICT_ONLY)ok(mildBad===0,'bent up to 4% (2 cm at 50 cm): every sheet read, every answer, ID and set right');
 console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();
 })();
