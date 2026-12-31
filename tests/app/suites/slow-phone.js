@@ -13,7 +13,7 @@ const K = Number(process.env.SPEED_SCALE || 1);
 // an answer sheet 470, the first publish of 321 students 35 s, the next one 1.2 s. GitHub's computers are slower, so
 // the budgets leave room; they are there to catch a change that makes something several times slower.
 // The stamp is the slowest tap: the Award tab redraws its whole list of every student three times per stamp.
-const BUD = { tab: 1500, sub: 1500, scan: 250, door: 250, tap: 250, score: 400, stamp: 1500, totals: 1500, backup: 2000, sheet: 4000, lock1: 90000, lock2: 8000 };
+const BUD = { tab: 1500, sub: 1500, scan: 250, door: 250, tap: 250, score: 400, stamp: 1500, totals: 1500, backup: 2000, sheet: 4000, sheet200: 8000, lock1: 90000, lock2: 8000 };
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 const worst = a => Math.max.apply(null, a);
 const row = [];
@@ -138,6 +138,26 @@ const check = (what, kind, times, note) => {
       shT.push(t || 60000); await pg.waitForTimeout(300); }
     const got = await pg.evaluate(() => Object.keys((window.__DATA.gbs.sp || {}).s || {}).length);
     check('reading one photographed answer sheet', 'sheet', shT, '(' + got + ' of 3 scored)');
+    // the 200-item sheet (v98): a whole long-bond page, A-E, laid sideways under the camera
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await pg.evaluate(mine => { const F = window.__FDB.raw; const key = 'ABCDE'.repeat(40); F.set('gbi', 'sp2', { t: 'p', c: 'e', n: 'Speed exam 200', mx: 200, day: 20261214, b: mine, ts: 9, om: { n: 200, c: 5, k: 1, p: 'l', keys: { A: key } } }); F.set('gbr', 'sp2', { r: {} }); }, mine);
+    await pg.waitForTimeout(400);
+    const P2 = await L.pages(b); const files2 = [];
+    for (const s of st.slice(0, 2)) { const plan = L.fillPlan(R, 200, 5, i => 'ABCDE'[i % 5], { blank: 0, double: 0, faint: 0, erased: 0 }); files2.push({ name: s.sch + '-200.jpg', mimeType: 'image/jpeg', buffer: await L.photo(P2, pg, 'sp2', { plan, set: 'A', sch: s.sch, C: 5, name: s.name, r: R, shot: { rx: 6, ry: 0, rz: 90, scale: 1, light: .2, blur: .4 } }) }); }
+    await P2.sheet.close(); await P2.cam.close();
+    if (await pg.$('#gbback')) await pg.click('#gbback'); await pg.waitForTimeout(200); await pg.click('[data-gbo="sp2"]').catch(() => {}); await pg.waitForTimeout(500);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
+    const sh2 = [];
+    if (await pg.$('#omf')) {
+      for (const f of files2) { await pg.evaluate(() => { const m = document.getElementById('ommsg'); if (m) m.textContent = ''; }); const t0 = Date.now(); await pg.setInputFiles('#omf', [f]); let t = 0;
+        for (let i = 0; i < 1200; i++) { await pg.waitForTimeout(50); const st2 = await state();
+          if (st2.rev) { if (!t) t = Date.now() - t0; await pg.click('[data-omrev="ok"]').catch(() => {}); continue; }
+          if (/^Done:/.test(st2.msg)) { if (!t) t = Date.now() - t0; break; } }
+        sh2.push(t || 60000); await pg.waitForTimeout(300); }
+      const got2 = await pg.evaluate(() => Object.keys((window.__DATA.gbs.sp2 || {}).s || {}).length);
+      ok(got2 === 2, 'both 200-item sheets scored (' + got2 + ' of 2)');
+      check('reading one 200-item sheet (a whole page)', 'sheet200', sh2, '(' + got2 + ' of 2 scored)');
+    } else ok(false, 'the 200-item exam opens');
   } else ok(false, 'the exam opens with "Check from photos"');
 
   ok(!errs.length, 'no script errors ' + errs.slice(0, 3).join(' | '));
