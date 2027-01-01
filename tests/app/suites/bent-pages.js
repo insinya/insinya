@@ -43,7 +43,8 @@ async function photo(o,{ans,set,shape,k,rz=90,rx=6,frame=[1920,1080]}){
 }
 const read=(buf,o)=>pg.evaluate(async([b64,o])=>{const im=new Image(); im.src='data:image/jpeg;base64,'+b64; await im.decode(); const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0);
   const r=window.__T.omRead(x.getImageData(0,0,c.width,c.height),o); return {ok:r.ok,bentFl:!!r.bentFl,why:r.why,ans:r.ok?r.ans.join(''):'',set:r.set,idd:r.idd,bend:r.bend,edge:r.edge,fli:r.ok?r.fl.map(f=>f.i):[],idImg:r.idImg||''};},[buf.toString('base64'),o]);
-const sheets=[{n:200,c:5,k:4,p:'l'},{n:200,c:4,k:4,p:'s'},{n:100,c:5,k:4,p:'l'},{n:50,c:4,k:4,p:'s'}];
+let sheets=[{n:200,c:5,k:4,p:'l'},{n:200,c:4,k:4,p:'s'},{n:100,c:5,k:4,p:'l'},{n:50,c:4,k:4,p:'s'},{n:20,c:4,k:4,p:'l',q:1},{n:20,c:5,k:4,p:'s',q:1}];
+if(process.env.ONLY)sheets=sheets.filter(o=>process.env.ONLY.split(',').indexOf(String(o.n))>=0);
 const shapes=(process.env.SHAPES||'dome,fold-y,fold-x').split(','), ks=(process.env.KS||'0.02,0.04,0.06').split(',').map(Number);
 let tot=0, readN=0, wrongTot=0, flagTot=0, mildBad=0; const table=[];
 for(const o of sheets){o.keys={}; const L='ABCDE'.slice(0,o.c);
