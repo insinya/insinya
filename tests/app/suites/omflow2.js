@@ -95,7 +95,7 @@ ok(!(mem[3].id in d.gbs[iid].s)&&!(mem[3].id in d.gbr[iid].r),'undo removes the 
 ok(d.gbs[iid].s[mem[0].id]===36,'sheets saved before this session stay');
 // wrong kinds of sheet
 const oldSheet=await (async()=>{const html=`<html><body style="margin:0;background:#4a3a2a;width:1280px;height:720px;display:flex;align-items:center;justify-content:center"><div style="width:1000px;height:640px;background:#fff;position:relative">${[[20,20],[950,20],[20,590],[950,590]].map(p=>`<div style="position:absolute;left:${p[0]}px;top:${p[1]}px;width:32px;height:32px;background:#000"></div>`).join('')}<div style="position:absolute;left:430px;top:22px;width:140px;height:14px;background:#000"></div></div></body></html>`; await cam.setContent(html); return await cam.screenshot({type:'jpeg'});})();
-await shot(oldSheet); t=await pg.textContent('#scres'); ok(/old answer sheet with a QR code/.test(t),'an old QR sheet is explained: '+t.slice(0,80));
+await shot(oldSheet); t=await pg.textContent('#scres'); ok(/old sheet with a QR code/.test(t)&&/flatten it/.test(t),'an old QR sheet is explained: '+t.slice(0,80));
 await pg.click('#scx'); await pg.waitForTimeout(200);
 ok(errs.length===0,'no page errors '+errs.join('\n'));
 console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

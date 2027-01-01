@@ -42,19 +42,23 @@ async function photo(o,{ans,set,shape,k,rz=90,rx=6,frame=[1920,1080]}){
   return jpg;
 }
 const read=(buf,o)=>pg.evaluate(async([b64,o])=>{const im=new Image(); im.src='data:image/jpeg;base64,'+b64; await im.decode(); const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0);
-  const r=window.__T.omRead(x.getImageData(0,0,c.width,c.height),o); return {ok:r.ok,bentFl:!!r.bentFl,why:r.why,ans:r.ok?r.ans.join(''):'',set:r.set,idd:r.idd,bend:r.bend,edge:r.edge,fli:r.ok?r.fl.map(f=>f.i):[],idImg:r.idImg||''};},[buf.toString('base64'),o]);
+  const r=window.__T.omRead(x.getImageData(0,0,c.width,c.height),o); return {ef:r.edgeFit||null,eu:r.edgeU,rbend:r.bend,redge:r.edge,ok:r.ok,bentFl:!!r.bentFl,why:r.why,ans:r.ok?r.ans.join(''):'',set:r.set,idd:r.idd,bend:r.bend,edge:r.edge,fli:r.ok?r.fl.map(f=>f.i):[],idImg:r.idImg||''};},[buf.toString('base64'),o]);
 let sheets=[{n:200,c:5,k:4,p:'l'},{n:200,c:4,k:4,p:'s'},{n:100,c:5,k:4,p:'l'},{n:50,c:4,k:4,p:'s'},{n:20,c:4,k:4,p:'l',q:1},{n:20,c:5,k:4,p:'s',q:1}];
 if(process.env.ONLY)sheets=sheets.filter(o=>process.env.ONLY.split(',').indexOf(String(o.n))>=0);
 const shapes=(process.env.SHAPES||'dome,fold-y,fold-x').split(','), ks=(process.env.KS||'0.02,0.04,0.06').split(',').map(Number);
-let tot=0, readN=0, wrongTot=0, flagTot=0, mildBad=0; const table=[];
+let tot=0, readN=0, wrongTot=0, flagTot=0, mildBad=0; const table=[], wrongWhy=[], noNum=[], nearLimit=[];
 for(const o of sheets){o.keys={}; const L='ABCDE'.slice(0,o.c);
   for(const shape of shapes)for(const k of ks){const ans=Array.from({length:o.n},()=>R()<0.03?'-':L[Math.floor(R()*o.c)]).join('');
     const r=await read(await photo(o,{ans,set:'B',shape,k,rz:o.n===200?90:0}),o); tot++;
     let w=0; if(r.ok){readN++; for(let i=0;i<o.n;i++)if(r.ans[i]!==ans[i]&&r.fli.indexOf(i)<0)w++;} wrongTot+=w; flagTot+=r.fli.length;
+    const tag=`${o.n} ${o.p==='l'?'long':'short'} ${shape} ${k}`; if(!r.ok&&(/^(small|fewch)$/.test(r.why)||(r.why==='old'&&k<=0.04)))wrongWhy.push(tag+' ('+r.why+')'); if(!r.ok&&r.why==='bent'&&r.redge==null)noNum.push(tag); if(r.ok&&k<=0.04&&(r.eu||0)>3.5)nearLimit.push(tag+' ('+r.eu+' mm)');
     const bad=!r.ok||w>0||r.set!=='B'||r.idd!==sch.replace(/\D/g,''); if(bad&&k<=0.04)mildBad++;
-    const line=`${o.n} ${o.p==='l'?'long':'short'} ${shape} ${k}: ${r.ok?`${w} wrong, ${r.fli.length} asked, set ${r.set}, id ${r.idd===sch.replace(/\D/g,'')?'ok':r.idd}, moved ${r.bend} mm, edge ${r.edge} mm`:'not read ('+r.why+')'}`; console.log('  '+line+(r.why==='bent'?'':'')); if(r.ok&&r.bentFl)console.log('    (marked: check before saving)'); if(process.env.SAVE&&r.idImg)fs.writeFileSync(D+`results/bent/id-${o.n}-${shape}-${k}.jpg`,Buffer.from(r.idImg.split(',')[1],'base64'));}}
+    const line=`${o.n} ${o.p==='l'?'long':'short'} ${shape} ${k}: ${r.ok?`${w} wrong, ${r.fli.length} asked, set ${r.set}, id ${r.idd===sch.replace(/\D/g,'')?'ok':r.idd}, moved ${r.bend} mm, edge ${r.edge} mm`:'not read ('+r.why+')'}`; console.log('  '+line+(r.ef?` [fit top ${r.ef.top} (pred ${r.ef.pt}) bot ${r.ef.bot} (pred ${r.ef.pb})]`:'')+(!r.ok&&r.redge!=null?` [moved ${r.rbend} mm, edge ${r.redge} mm]`:'')); if(r.ok&&r.bentFl)console.log('    (marked: check before saving)'); if(process.env.SAVE&&r.idImg)fs.writeFileSync(D+`results/bent/id-${o.n}-${shape}-${k}.jpg`,Buffer.from(r.idImg.split(',')[1],'base64'));}}
 console.log('bent photos:',tot,'read:',readN,'wrong (not asked):',wrongTot,'asked:',flagTot);
 ok(wrongTot===0,'no answer read wrong without being asked about, however bent');
+ok(!wrongWhy.length,'a bent page is never taken for a smaller sheet or one with fewer choices, nor (bent up to 4%) for an old sheet (v101)'+(wrongWhy.length?': '+wrongWhy.join(', '):''));
+ok(!noNum.length,'a page refused as too bent says how bent it was (v101)'+(noNum.length?': '+noNum.join(', '):''));
+if(!process.env.STRICT_ONLY)ok(!nearLimit.length,'sheets bent up to 4% stay well inside the edge limit: under 3.5 of the 5.5 mm, once the fitted shape explains the move (v101)'+(nearLimit.length?': '+nearLimit.join(', '):''));
 if(!process.env.STRICT_ONLY)ok(mildBad===0,'bent up to 4% (2 cm at 50 cm): every sheet read, every answer, ID and set right');
 console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();
 })();
