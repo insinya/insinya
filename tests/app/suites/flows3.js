@@ -64,7 +64,7 @@ await go(pg,'scores'); await pg.click('[data-gbt="p"]'); await pg.click('[data-g
 ok((await pg.textContent('#app')).includes('joined '),'score sheet tags a student who joined after the quiz');
 await pg.click('.tabs [data-tab="scan"]'); await pg.waitForTimeout(100);
 await pg.evaluate(()=>window.__FDB.raw.merge('enrol','all',{s:{s05:{'20261211':''}}}));
-const sb=await pg.$('#scopen'); await sb.click(); await pg.waitForTimeout(400);
+await pg.waitForTimeout(150); await pg.click('#scopen'); await pg.waitForTimeout(400); // click the button as drawn after the enrolment change (WebKit re-draws later)
 await pg.evaluate(()=>window.__T.scHandle('card #s05')); await pg.waitForTimeout(60);
 ok(/not enrolled/.test(await pg.textContent('#scres')),'participation scanner refuses a dropped student'); await pg.click('#scx');
 console.log('page errors:',errs.length?errs:'none'); console.log('FAILS',fails);
