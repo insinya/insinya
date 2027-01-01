@@ -1,9 +1,11 @@
 name: Safari and Firefox
 
 # The app's tests on Safari's engine (WebKit, the engine of every iPhone and iPad browser) and on Firefox.
-# Press "Run workflow" on the Actions tab. Once it has passed a few times it can join the checks on every change.
+# Runs by itself every Sunday night, after the stress tests; press "Run workflow" on the Actions tab to run it any time.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '13 13 * * 0'   # Sundays 21:13 in the Philippines
 
 jobs:
   app:

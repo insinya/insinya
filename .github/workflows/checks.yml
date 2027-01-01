@@ -13,6 +13,15 @@ permissions:
   contents: read
 
 jobs:
+  kit:
+    name: The test kit is complete and matches the app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node tests/kit-check.js
+
   guard:
     name: No class data or private details
     runs-on: ubuntu-latest
@@ -33,7 +42,7 @@ jobs:
 
   rules:
     name: Security rules (who can read and change grades)
-    needs: guard
+    needs: [guard, kit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -46,7 +55,7 @@ jobs:
 
   browsers:
     name: Chrome, Safari and Firefox, phone and computer
-    needs: guard
+    needs: [guard, kit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -61,7 +70,7 @@ jobs:
 
   lighthouse:
     name: Accessibility and speed (Lighthouse)
-    needs: guard
+    needs: [guard, kit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -74,7 +83,7 @@ jobs:
 
   app-quick:
     name: App, quick checks (every screen, every bug fixed so far)
-    needs: guard
+    needs: [guard, kit]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -91,7 +100,7 @@ jobs:
 
   app-speed:
     name: App on a slow phone (321 students, processor 4 times slower)
-    needs: guard
+    needs: [guard, kit]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -108,7 +117,7 @@ jobs:
 
   app-full:
     name: App, every function (part ${{ matrix.part }} of 3)
-    needs: guard
+    needs: [guard, kit]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -118,6 +127,7 @@ jobs:
       HAS_TEMPLATE: ${{ secrets.TEMPLATE_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }   # the whole history: the before-and-after checks compare with the previous version
       # the class record template lives in a private repository; without it those tests are skipped
       - uses: actions/checkout@v5
         if: env.HAS_TEMPLATE == 'true'
@@ -131,6 +141,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: ffmpeg (the camera tests feed a made-up video to the browser's camera)
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: The previous version of the app (for the before-and-after checks)
+        run: node tests/previous.js
       - run: node tests/app/run.js full --shard ${{ matrix.part }}/3
         env: { JOBS: 3 }
       - uses: actions/upload-artifact@v5

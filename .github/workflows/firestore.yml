@@ -1,9 +1,11 @@
 name: Real Firestore
 
 # The real app against Google's real Firestore and sign-in engines (the emulators), with the real security rules.
-# Press "Run workflow" on the Actions tab. Once it has passed a few times it can join the checks on every change.
+# Runs by itself every Sunday night, after the stress tests; press "Run workflow" on the Actions tab to run it any time.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '43 13 * * 0'   # Sundays 21:43 in the Philippines
 
 jobs:
   firestore:
@@ -16,6 +18,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
+      - name: The test kit is complete and matches the app
+        run: node tests/kit-check.js
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:app:firestore
