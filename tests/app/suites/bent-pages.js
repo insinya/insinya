@@ -49,10 +49,13 @@ const shapes=(process.env.SHAPES||'dome,fold-y,fold-x').split(','), ks=(process.
 let tot=0, readN=0, wrongTot=0, flagTot=0, mildBad=0; const table=[], wrongWhy=[], noNum=[], nearLimit=[];
 for(const o of sheets){o.keys={}; const L='ABCDE'.slice(0,o.c);
   for(const shape of shapes)for(const k of ks){const ans=Array.from({length:o.n},()=>R()<0.03?'-':L[Math.floor(R()*o.c)]).join('');
-    const r=await read(await photo(o,{ans,set:'B',shape,k,rz:o.n===200?90:0}),o); tot++;
+    const jpg=await photo(o,{ans,set:'B',shape,k,rz:o.n===200?90:0}); const r=await read(jpg,o); tot++;
     let w=0; if(r.ok){readN++; for(let i=0;i<o.n;i++)if(r.ans[i]!==ans[i]&&r.fli.indexOf(i)<0)w++;} wrongTot+=w; flagTot+=r.fli.length;
     const tag=`${o.n} ${o.p==='l'?'long':'short'} ${shape} ${k}`; if(!r.ok&&(/^(small|fewch)$/.test(r.why)||(r.why==='old'&&k<=0.04)))wrongWhy.push(tag+' ('+r.why+')'); if(!r.ok&&r.why==='bent'&&r.redge==null)noNum.push(tag); if(r.ok&&k<=0.04&&(r.eu||0)>3.5)nearLimit.push(tag+' ('+r.eu+' mm)');
     const bad=!r.ok||w>0||r.set!=='B'||r.idd!==sch.replace(/\D/g,''); if(bad&&k<=0.04)mildBad++;
+    /* a photo that fails (an answer wrong and not asked about, or a sheet bent up to 4% not read right) is kept, with its answers,
+       so the exact photo GitHub's computer made can be read again elsewhere */
+    if(w>0||(bad&&k<=0.04)||(r.ok&&k<=0.04&&(r.eu||0)>3.5)){const dir=D+'results/bent-photos-to-check/'; fs.mkdirSync(dir,{recursive:true}); const nm=`${o.n}-${o.p}-${shape}-${k}${process.env.BLUR?'-blur'+process.env.BLUR:''}`; fs.writeFileSync(dir+nm+'.jpg',jpg); fs.writeFileSync(dir+nm+'.json',JSON.stringify({sheet:o,answers:ans,set:'B',id:sch,result:r}));}
     const line=`${o.n} ${o.p==='l'?'long':'short'} ${shape} ${k}: ${r.ok?`${w} wrong, ${r.fli.length} asked, set ${r.set}, id ${r.idd===sch.replace(/\D/g,'')?'ok':r.idd}, moved ${r.bend} mm, edge ${r.edge} mm`:'not read ('+r.why+')'}`; console.log('  '+line+(r.ef?` [fit top ${r.ef.top} (pred ${r.ef.pt}) bot ${r.ef.bot} (pred ${r.ef.pb})]`:'')+(!r.ok&&r.redge!=null?` [moved ${r.rbend} mm, edge ${r.redge} mm]`:'')); if(r.ok&&r.bentFl)console.log('    (marked: check before saving)'); if(process.env.SAVE&&r.idImg)fs.writeFileSync(D+`results/bent/id-${o.n}-${shape}-${k}.jpg`,Buffer.from(r.idImg.split(',')[1],'base64'));}}
 console.log('bent photos:',tot,'read:',readN,'wrong (not asked):',wrongTot,'asked:',flagTot);
 ok(wrongTot===0,'no answer read wrong without being asked about, however bent');
