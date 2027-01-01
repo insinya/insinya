@@ -1401,7 +1401,7 @@ var grpLast={totalsg:'totals',setup:'roster',care:'guide'};
 function grpOf(t){for(var g in GROUPS){if(GROUPS[g].some(function(x){return x[0]===t;}))return g;} return null;}
 var blk='', pv=null, tq='';
 var loaded={roster:false,awards:false,config:false,imp:false}, slow=false, ready=false;
-var APP_VER='2027-01-01 v101', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
+var APP_VER='2027-01-01 v102', PST={ok:null,err:'',keep:null}, NOCOPY=false, UPD=null;
 var draft={rjoin:'',roster:'',rblk:null,link:null,form:null,csv:'',period:'',subj:undefined};
 var busy=false, usedraft='', useBusy=false, userw=false, lastAw={};
 
@@ -6016,14 +6016,15 @@ function omRead(img,o){
   var bentNo=function(){return {ok:false,why:'bent',bend:r.bend,edge:r.edge,edgeFit:r.edgeFit};};
   /* a page whose edge moved 5.5 mm or more from where its shape puts it is not read: rows may have slipped a whole row; from 4.5 mm
      the teacher checks it. A page folded down the middle moves the middle of its edges a lot; when the shape fitted to the whole
-     sheet puts the edge marks where they are (within 2.5 mm), that move is explained, and only what is left counts (v101). */
-  if(r.ok){var ef=r.edgeFit, fe=ef?Math.max(ef.top,ef.bot):99, eu=fe<=2.5?Math.min(r.edge,fe):r.edge; r.edgeU=eu;
+     sheet puts the edge marks where they are (within 3 mm), that move is explained, and only what is left counts (v101). */
+  if(r.ok){var ef=r.edgeFit, fe=ef?Math.max(ef.top,ef.bot):99, eu=fe<=3?Math.min(r.edge,fe):r.edge; r.edgeU=eu;
     if(eu>=5.5)return bentNo();
     if(eu>=4.5)r.bentFl=true;}
   /* a page found bent whose ID or set came out unclear: on a bent page that is the bend's doing, not the student's, so it is not read */
   if(r.ok&&((r.edge||0)>=2.5||(r.bend||0)>=1.5)&&((r.idd||'').indexOf('?')>=0||(o.k>1&&(!r.set||r.setFl))))return bentNo();
   /* parts of the page the bend shape does not describe: many of them, or the ID or set among them, or any on a page bent 4 mm or more (most of a row), and the sheet is not read; the ID panel alone: checked on a page bent 1.5 mm, not read from 2.5 mm */
-  if(r.ok&&r.mis&&(r.mis.uneven||r.mis.n>Math.max(2,Math.floor(r.mis.ans*0.1))||((r.mis.n||r.mis.id)&&r.bend>=4)||(r.mis.id&&(r.mis.n||r.bend>=2.5))))return bentNo();
+  /* one block of rows off on a page bent 4 to 5 mm: those rows are asked about (v101); two or more, the ID or set, or 5 mm, and not read */
+  if(r.ok&&r.mis&&(r.mis.uneven||r.mis.n>Math.max(2,Math.floor(r.mis.ans*0.1))||((r.mis.n>1||r.mis.id)&&r.bend>=4)||(r.mis.n&&r.bend>=5)||(r.mis.id&&(r.mis.n||r.bend>=2.5))))return bentNo();
   if(r.ok&&r.mis&&(r.mis.n||(r.mis.id&&r.bend>=1.5)))r.bentFl=true;
   /* a bent page: read again with the bend measure 20% weaker and 20% stronger; rows that change are asked about */
   if(r.ok&&r.F&&r.bend>2&&r.q&&!omField.use){var g2=omGray(img), L2=omLayout(omVer(o)), F=r.F, seen={}, moved=0;
