@@ -109,6 +109,7 @@ tests/app/suites/v87.js
 tests/app/suites/walk.js
 tests/app/suites/wbcheck.py
 tests/app/suites/webcam.js
+tests/app/suites/wrong-sheet-reasons.js
 tests/app/suites/yellow.js
 tests/browser/app.spec.js
 tests/browser/students-page.spec.js
