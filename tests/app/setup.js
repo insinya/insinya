@@ -32,6 +32,14 @@ async function main() {
   const conn = { fb: { apiKey: 'test-key', projectId: 'test-class', authDomain: 'test-class.example.com', appId: '1:0:web:0' }, pub: { apiKey: 'test-pub-key', projectId: 'test-lookup', authDomain: 'test-lookup.example.com', appId: '1:0:web:1' }, email: 'teacher@example.com', school: 'Sample School', name: 'Test Teacher' };
   copy = copy.replace('<head>', '<head><script>try{if(!localStorage.getItem("cs_conn"))localStorage.setItem("cs_conn",' + JSON.stringify(JSON.stringify(conn)) + ');}catch(e){}</script>');
   fs.writeFileSync(path.join(W, 'preview.html'), copy);
+  // 1a the version before this one, when tests/previous.js found it: a test copy made the same way, for the
+  //     before-and-after checks (the tests read its path from OLD). If it cannot be made, those checks are skipped.
+  const OLDSRC = path.join(__dirname, '.old', 'admin.html');
+  if (fs.existsSync(OLDSRC)) {
+    const old = fs.readFileSync(OLDSRC, 'utf8');
+    if (old.indexOf('\ninit();') < 0) console.log('Previous version: could not make its test copy (no init();); the before-and-after checks are skipped');
+    else fs.writeFileSync(path.join(W, 'old-preview.html'), old.replace('\ninit();', fake + '\ninit();').replace('<head>', '<head><script>try{if(!localStorage.getItem("cs_conn"))localStorage.setItem("cs_conn",' + JSON.stringify(JSON.stringify(conn)) + ');}catch(e){}</script>'));
+  }
   // 1b a second copy for the real-Firestore tests: the real app, unchanged, pointed at Google's Firestore and Auth
   //    emulators on this computer (127.0.0.1:8080 and :9099), signed in as teacher@example.com without a Google window
   const E2E = path.join(W, 'e2e'); fs.mkdirSync(E2E, { recursive: true });
@@ -56,6 +64,6 @@ async function main() {
   copyTree(PRIV, W);
   if (fs.existsSync(path.join(PRIV, 'class-record.xlsx'))) fs.copyFileSync(path.join(PRIV, 'class-record.xlsx'), path.join(W, 'tpl_blank.xlsx'));
   for (const d of ['sh', 'sh/rev', 't53', 't55', 't56', 't59/cam', 't60', 't65', 't68', 'lk']) fs.mkdirSync(path.join(W, d), { recursive: true });
-  console.log('Test copy ready: ' + path.relative(ROOT, W) + (fs.existsSync(path.join(W, 'tpl_blank.xlsx')) ? ' (with the class record template)' : ' (no class record template: those tests are skipped)'));
+  console.log('Test copy ready: ' + path.relative(ROOT, W) + (fs.existsSync(path.join(W, 'tpl_blank.xlsx')) ? ' (with the class record template)' : ' (no class record template: those tests are skipped)') + (fs.existsSync(path.join(W, 'old-preview.html')) ? ' (with the previous version, for the before-and-after checks)' : ''));
 }
 main().catch(e => { console.error('Setup failed: ' + e.message); process.exit(1); });

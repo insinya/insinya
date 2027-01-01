@@ -19,6 +19,20 @@ Each test prints `PASS` or `FAIL` lines. A test fails if any check fails, if it 
 than it should. A test that fails while others run beside it gets one more run on its own; if it passes then, the
 summary says so, and that still deserves a look.
 
+## Before the tests, and on the live sites
+
+- **The kit check** (`tests/kit-check.js`) runs first, in seconds. It stops the run with a plain message when a kit
+  file is missing (GitHub's upload page takes at most 100 files at a time, so upload the kit in its two parts) or when
+  the kit is for another app version than `version.txt` (`tests/kit.json` names the version the tests are for).
+- **Before and after** (`tests/previous.js`): on GitHub the full tests take the app's previous version from this
+  repository's history, so checks such as "exams made before print exactly as before" run there too.
+- **The results table**: each run's Summary page on the Actions tab lists every failed test, what happened, and what
+  it most likely means. No need to download the results to see what failed.
+- **The live sites** (`tests/live-check.js`, workflow "Live sites"): after each upload of the app and every Monday,
+  the pages students and teachers open are checked: they load, show the version uploaded, the app and its offline copy
+  agree, every outside file still loads, and the pages open in Chrome without a script error. It only reads public
+  pages. For your class app, the same check runs from the insinya/class repository (its `.github/workflows/live-check.yml`).
+
 ## Run them on your own computer
 
 Needs Node.js 22.
