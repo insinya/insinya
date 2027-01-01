@@ -44,6 +44,7 @@ tests/app/suites/fix.js
 tests/app/suites/flows.js
 tests/app/suites/flows2.js
 tests/app/suites/flows3.js
+tests/app/suites/github-bent-photos.js
 tests/app/suites/giveback.js
 tests/app/suites/gpm.js
 tests/app/suites/gs37.js
@@ -113,6 +114,10 @@ tests/app/suites/wrong-sheet-reasons.js
 tests/app/suites/yellow.js
 tests/browser/app.spec.js
 tests/browser/students-page.spec.js
+tests/fixtures/app/gh-bent/200-l-fold-x-0.04-blur0.3.jpg
+tests/fixtures/app/gh-bent/200-l-fold-x-0.04-blur0.3.json
+tests/fixtures/app/gh-bent/200-s-fold-x-0.04-blur0.7.jpg
+tests/fixtures/app/gh-bent/200-s-fold-x-0.04-blur0.7.json
 tests/fixtures/app/q.docx
 tests/fixtures/app/t60/BSIT 2C.xlsx
 tests/fixtures/app/t60/Sample BSIT Block3.xlsx

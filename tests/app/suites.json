@@ -1252,6 +1252,18 @@
   "timeout": 600
  },
  {
+  "name": "github-bent-photos",
+  "tier": "full",
+  "file": "github-bent-photos.js",
+  "args": [],
+  "env": "",
+  "min": 6,
+  "must": "ALL PASS",
+  "mustCount": 1,
+  "needs": "",
+  "timeout": 300
+ },
+ {
   "name": "key-tools",
   "tier": "full",
   "file": "key-tools.js",
