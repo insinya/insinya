@@ -14,7 +14,7 @@ await pg.click('.tabs [data-tab="@care"]'); await pg.click('.subtabs [data-tab="
 await T(()=>{window.__b64=null;}); await pg.click('#bkdl'); for(let i=0;i<40&&!(await T(()=>window.__b64));i++)await pg.waitForTimeout(250);
 const bk=JSON.parse(Buffer.from(await T(()=>window.__b64),'base64').toString('utf8'));
 ok(bk.c&&bk.c.attday&&Object.keys(bk.c.attday).length,'the backup carries the older roll calls');
-bk.c.att2={};
+bk.c.att2={}; delete bk.n;   /* older backups carry no count */
 await pg.setInputFiles('#bkfile',{name:'old-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bk))}); await pg.waitForTimeout(600);
 await pg.click('#bkgo'); await pg.waitForTimeout(400); if(await pg.$('#bkgo'))await pg.click('#bkgo');
 for(let i=0;i<60&&!/Backup restored/.test(await pg.textContent('#toast'));i++)await pg.waitForTimeout(250);

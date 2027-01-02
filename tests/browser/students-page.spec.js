@@ -55,5 +55,5 @@ test('the published page has no serious accessibility problems', async ({ page }
 
 test('the teachers\' students page explains an incomplete link', async ({ page }) => {
   await page.goto('index.html');
-  await expect(page.getByText('This link is not complete. Ask your teacher for the full lookup link.')).toBeVisible();
+  await expect(page.getByText('This link is not complete. Ask your instructor for the full link.')).toBeVisible();
 });

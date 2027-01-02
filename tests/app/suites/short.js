@@ -21,7 +21,7 @@ let t=await rec(); ok(!/more than earned/.test(t),'no warning in the record');
 const del=await pg.$$eval('[data-del]',e=>e.map(x=>[x.getAttribute('data-del'),x.closest('div').textContent]));
 const d30=del.find(x=>/\+30/.test(x[1]))[0];
 await pg.click(`[data-del="${d30}"]`); await tick(150);
-ok(/Sure\? Leaves them 5 short/.test(await pg.textContent(`[data-del="${d30}"]`)),'the second tap on Remove says "Sure? Leaves them 5 short"');
+ok(/Tap again: leaves them 5 short/.test(await pg.textContent(`[data-del="${d30}"]`)),'the second tap on Remove says "Sure? Leaves them 5 short"');
 await pg.click(`[data-del="${d30}"]`); await tick(400);
 ok(/has now used 5 points more than earned/.test(await pg.textContent('#toast')),'after removing: "has now used 5 points more than earned"');
 ok(await short()===5,'5 short');

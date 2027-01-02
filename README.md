@@ -17,6 +17,18 @@ It was built by a teacher, so that the hours paperwork takes can go back to teac
 
 Your class list, scores and attendance stay in **your own** Firebase account. Nobody else can see them, including the developer.
 
+## Privacy
+
+[`PRIVACY.md`](PRIVACY.md) says what Insinya keeps, where, who can see it, and how to delete it. Read it, and ask your school, before you use real student records.
+
+## What you need
+
+- A recent **Chrome, Edge, Safari or Firefox**, on a phone or a computer.
+- A Google account, for the free Firebase project.
+- Internet the first time. After that the app opens and records without signal, and sends the changes when the signal is back.
+
+Insinya adds up the grades, but you submit them. **Check the grades against your own records before you submit.**
+
 ## Does it cost anything?
 
 No. Insinya costs teachers nothing, and that is on purpose. Firebase's free plan is enough for a class.
@@ -30,6 +42,7 @@ Keeping Insinya maintained and growing takes time, so support is welcome but alw
 | `index.html` | The students' page, where students check their record |
 | `sw.js` | Lets the app open without signal |
 | `version.txt` | The version of these files |
+| `PRIVACY.md` | What is kept, where, and who can see it |
 | `LICENSE` | The GNU AGPL v3 licence |
 | `THIRD-PARTY-NOTICES.md` | The libraries and fonts Insinya uses, and their licences |
 | `tests/` | The checks that run on every change (see below) |

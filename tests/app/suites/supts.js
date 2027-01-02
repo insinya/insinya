@@ -42,7 +42,7 @@ ok(tpl.includes("(e[2]?' \\u00b7 reward (grade unchanged)':'')"),'the lookup pag
 // ---- 2 the record's button with no signal: says saved, clears, the next one works
 await T(pg,()=>{const F=window.__FDB, m=F.raw.merge; F.__m=m; F.raw.merge=function(){m.apply(F.raw,arguments); return new Promise(()=>{});}; Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true});});
 await rec(pg,'s02'); await pg.fill('#useamt','2'); await pg.click('[data-use="s02"]'); await pg.clock.runFor(300);
-ok(/Used 2 from .*saved on this device; it uploads when there is signal/.test(await pg.textContent('#toast')),'no signal: "saved on this device; it uploads when there is signal"');
+ok(/Used 2 from .*saved on this device; it uploads when there is internet/.test(await pg.textContent('#toast')),'no signal: "saved on this device; it uploads when there is internet"');
 await rec(pg,'s02');
 ok(await pg.$eval('#useamt',e=>e.value)==='','the box is cleared');
 await pg.fill('#useamt','1'); await pg.click('[data-use="s02"]'); await pg.clock.runFor(300);

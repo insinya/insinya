@@ -105,8 +105,8 @@ details.per{border-radius:12px}
 <div class="sun"></div><svg class="hills" viewBox="0 0 460 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C25 18 70 18 100 52Z" fill="#2E8A6E"/><path d="M70 52 C100 10 150 10 185 52Z" fill="#3C9C7C"/><path d="M165 52 C190 24 225 24 250 52Z" fill="#2E8A6E"/><path d="M225 52 C260 6 310 6 345 52Z" fill="#4BAE8A"/><path d="M325 52 C350 22 385 22 405 52Z" fill="#3C9C7C"/><path d="M385 52 C410 14 445 14 470 52Z" fill="#2E8A6E"/></svg>
 </header>
 <form id="f" class="card" autocomplete="off">
-<p class="mute" style="margin:0 0 14px">Enter your student ID, the code your instructor gave you, and your name.</p>
-<label for="sid">Student ID</label><input id="sid" required autocapitalize="characters">
+<p class="mute" style="margin:0 0 14px">Enter your school ID, the code your instructor gave you, and your name.</p>
+<label for="sid">School ID</label><input id="sid" required autocapitalize="characters">
 <label for="cd">Code</label><input id="cd" required autocapitalize="characters" autocomplete="off">
 <label for="nmi">Name</label><input id="nmi" required autocapitalize="words" autocomplete="off" placeholder="First name, last name or full name">
 <button id="go" type="submit" disabled>Loading…</button>
@@ -123,14 +123,19 @@ details.per{border-radius:12px}
 <p class="mute" id="up"></p>
 <button id="back" type="button">Look up another</button>
 </div>
+<details class="card" id="pv"><summary>Privacy</summary><p class="mute">Your instructor keeps your name, school ID, attendance, participation, scores and grades for the class record. This page receives a locked copy, and it opens only with your school ID, private code and name. Nothing you type here is sent or saved. To correct your record, or to ask about your data, talk to your instructor or your school’s data protection officer.</p></details>
 </main>
 <script>
 (function(){
 var enc=new TextEncoder(), data=null;
 /*CLASS-STATUS-SHARED-LOOKUP v1*/var PUB=(function(){var m=/[?&#]t=([a-z0-9-]{4,40})~([A-Za-z0-9_-]{20,80})/.exec(location.search+location.hash);return m?{projectId:m[1],apiKey:m[2]}:null;})();window.__nolink=!PUB;
 function getJ(doc,file){if(window.__nolink)return Promise.reject(new Error('nolink'));
-  if(!PUB)return fetch(file,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});
-  return fetch('https://firestore.googleapis.com/v1/projects/'+PUB.projectId+'/databases/(default)/documents/pub/'+doc+'?key='+encodeURIComponent(PUB.apiKey),{cache:'no-store'})
+  var ac=window.AbortController?new AbortController():null, to, o={cache:'no-store'}; if(ac)o.signal=ac.signal;
+  return Promise.race([getJ0(doc,file,o),new Promise(function(a,b){to=setTimeout(function(){b(new Error('net'));if(ac)ac.abort();},20000);})]).then(function(x){clearTimeout(to);return x;},function(){clearTimeout(to);throw new Error('net');});
+}
+function getJ0(doc,file,o){
+  if(!PUB)return fetch(file,o).then(function(r){if(!r.ok)throw new Error('http');return r.json();});
+  return fetch('https://firestore.googleapis.com/v1/projects/'+PUB.projectId+'/databases/(default)/documents/pub/'+doc+'?key='+encodeURIComponent(PUB.apiKey),o)
     .then(function(r){if(!r.ok)throw new Error('http');return r.json();})
     .then(function(d){return JSON.parse(d.fields.j.stringValue);});
 }
@@ -155,14 +160,15 @@ function derive(id,cd,nn,v,it,salt){
 }
 getJ('manifest','student-data.json')
 .then(function(d){data=d;idle();if(d.sch){var iq=document.querySelectorAll('.inst');for(var ii=0;ii<iq.length;ii++)iq[ii].textContent=d.sch;}if(Number(d.n)===0){data=null;$('go').disabled=true;$('go').textContent='Not available yet';fail('Your instructor has not published this semester\'s records yet. Check again later.');}var ue=$('upd'); if(ue&&d.at){var du=new Date(d.at); ue.textContent='Last updated '+hDay(du.getFullYear()*10000+(du.getMonth()+1)*100+du.getDate())+', '+du.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}})
-.catch(function(){$('go').textContent='Unavailable';fail(window.__nolink?'This link is not complete. Ask your teacher for the full lookup link.':'Could not load the points data. Please try again later.');});
+.catch(function(){if(window.__nolink){$('go').textContent='Unavailable';fail('This link is not complete. Ask your instructor for the full link.');return;}
+  var g=$('go');g.textContent='Try again';g.disabled=false;g.type='button';g.onclick=function(){location.reload();};fail('The records could not be loaded. Check your internet connection, then tap Try again.');});
 var PN={p:'Prelim',m:'Midterm',s:'Semi-final',f:'Final'}, CN=[['q','Quizzes','Q'],['a','Activities','A'],['o','Class participation','O'],['j','Projects','P']];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function of(a,b){return b!=null?a+' / '+b:String(a);}
 var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function hDay(n){if(!n)return 'No date'; var y=Math.floor(n/10000),m=Math.floor(n/100)%100,d=n%100, dt=new Date(y,m-1,d); return WDN[dt.getDay()]+' '+d+' '+MON[m-1]+' '+y;}
 function rr(x){return Math.round(x*100)/100;}
-/* totals brought in from a class record: [got, out of, replaces the app's own days] per term */
+/* totals imported from a class record: [got, out of, replaces the app's own days] per term */
 function ciTot(c,skip){var g=0,m=0; Object.keys(c||{}).forEach(function(t){if(skip&&skip(t))return; g+=c[t][0]; m+=c[t][1];}); return [rr(g),rr(m)];}
 var TKL=['p','m','s','f'];
 function tmOf(n,ts){var k=0; if(ts)for(var i=1;i<4;i++){if(ts[i]&&n>=ts[i])k=i;} return TKL[k];}
@@ -247,7 +253,7 @@ function renderPart(pd,pb,ts,ci,ps){
   var rows=(pd||[]).map(function(d,i){return [d,(pb||'').charAt(i)==='1'];}).sort(function(a,b){return b[0]-a[0];});
   var live=rows.filter(function(r){var t=tmOf(r[0],ts); return !(C&&C[t]&&C[t][2]);});
   var got=live.filter(function(r){return r[1];}).length, nd=live.length, ct=C?ciTot(C):null, roll=ps==='t';
-  var YES=roll?'Took part':'Active', NO=roll?'\u2013':'Inactive';
+  var YES='Took part', NO=roll?'\u2013':'No record';
   $('pl').textContent='Class participation'; tile.hidden=false;
   if(nd){$('pc').textContent=got+' / '+nd; if(ct){$('pci').textContent='+ '+ct[0]+' / '+ct[1]+' class record'; $('pci').hidden=false;}}
   else {$('pc').textContent=ct[0]+' / '+ct[1]; $('pci').textContent='class record'; $('pci').hidden=false;}
@@ -296,7 +302,7 @@ function renderSc(list){
 $('f').onsubmit=function(ev){
   ev.preventDefault(); if(!data)return;
   var id=norm($('sid').value), cd=norm($('cd').value), nn=norm($('nmi').value); $('err').hidden=true;
-  if(!id||!cd||!nn){fail('Enter your student ID, code and name.');return;}
+  if(!id||!cd||!nn){fail('Enter your school ID, code and name.');return;}
   $('go').disabled=true; $('go').textContent='Checking… this takes a moment';
   var sh, v=Number(data.v)||1;
   (v>=2&&data.n>1?crypto.subtle.digest('SHA-256',enc.encode('shard|'+id)).then(function(h){return new Uint8Array(h)[0]%data.n;}):Promise.resolve(0)).then(function(si){
@@ -321,7 +327,7 @@ $('f').onsubmit=function(ev){
     $('tt').hidden=r.t==null||(Number(r.t)===0&&!(r.h&&r.h.length)&&!r.bo);
     $('up').textContent='';
     $('f').hidden=true; $('res').hidden=false;
-  }).catch(function(e){fail(e&&e.message==='http'?'Could not load the records. Please try again later.':'Student ID, code or name not recognized. Check them and try again. If you lost your code, ask your instructor.');}).then(idle);
+  }).catch(function(e){fail(e&&e.message==='nf'?'School ID, code or name not recognized. Check them and try again. If you lost your code, ask your instructor.':'Your record could not be loaded. Check your internet connection and try again. Your ID and code may still be correct.');}).then(idle);
 };
 $('back').onclick=function(){$('sid').value='';$('cd').value='';$('nmi').value='';$('res').hidden=true;$('f').hidden=false;};
 })();

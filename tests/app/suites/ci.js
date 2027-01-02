@@ -74,7 +74,7 @@ const pAt=await T(()=>window.__T.gbList().find(i=>i.ci==='at'&&i.t==='p'&&i.b[0]
 await pg.click(`[data-citerm="p"] [data-gbo="${pAt}"]`); await pg.waitForTimeout(300);
 ok(!!(await pg.$('input[data-gs="s01"]')),'a Prelim total tapped while the Final is showing opens with every student');
 ok(await pg.$eval('.stab.on',e=>e.textContent)==='Prelim','and the Prelim tab is selected');
-t=await txt(); ok(/Attendance · Prelim/.test(t)&&/Attendance total for each student, brought in from the class record/.test(t),'the sheet says it is attendance, a total');
+t=await txt(); ok(/Attendance · Prelim/.test(t)&&/Attendance total for each student, imported from the class record/.test(t),'the sheet says it is attendance, a total');
 ok(!(await pg.$('[data-gbhw]'))&&!(await pg.$('#gbia0'))&&!(await pg.$('[data-ia]')),'no scanning, answer sheet or item analysis options on it');
 ok(!!(await pg.$('#gbedit'))&&!!(await pg.$('#gbdel')),'Edit and Delete are still there');
 // change Juan's total

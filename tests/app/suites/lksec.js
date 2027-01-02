@@ -10,6 +10,6 @@ const r=await pg.evaluate(async()=>{const T=window.__T; T.cfgDel('sec'); const F
 ok(/rejected nosec/.test(r.a)&&!r.left,'a lookup key that could not be saved is not used ('+r.a+')');
 ok(r.b2==='resolved'&&r.sec&&r.sec===r.saved,'next try saves it and uses the saved key');
 await pg.evaluate(()=>window.__T.lkFail(Object.assign(new Error('nosec'),{code:'unavailable'}))); 
-ok(/Could not save the lookup key \(unavailable\)/.test(await pg.textContent('#toast')),'the teacher is told why no codes were made');
+ok(/Could not save the key for the private codes \(unavailable\)/.test(await pg.textContent('#toast')),'the teacher is told why no codes were made');
 ok(errs.length===0,'no page errors '+errs.join('; '));
 console.log(fails?fails+' FAILED':'ALL PASS'); await b.close();})();

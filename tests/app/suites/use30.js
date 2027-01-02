@@ -8,7 +8,7 @@ const FCSS=fs.readFileSync(require('../lib').blankCss,'utf8'); const D=require('
  ok(await navN()===8 && !!(await pg.$('.tabs [data-tab="award"]')),'stamps on by default: 8 menu items with Award');
  await pg.click('.tabs [data-tab="award"]'); await pg.waitForTimeout(200);
  await pg.click('.tabs [data-tab="@setup"]'); await pg.click('.subtabs [data-tab="grading"]'); await pg.waitForTimeout(300);
- ok(/Off hides the Award tab/.test(await pg.textContent('#app'))&&!!(await pg.$('#usest')),'stamp points switch in Setup > Grading');
+ ok(/Off hides the Stamps tab/.test(await pg.textContent('#app'))&&!!(await pg.$('#usest')),'stamp points switch in Setup > Grading');
  await pg.screenshot({path:D+'sh/use30_setup.png',fullPage:false});
  await pg.click('#usest'); await pg.waitForTimeout(400);
  ok(await navN()===7 && !(await pg.$('.tabs [data-tab="award"]')),'stamps off: Award leaves the menu (7 items)');

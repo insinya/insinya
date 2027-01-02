@@ -14,7 +14,7 @@ await pg.setInputFiles('#scf',D+'t56/full_saved.xlsx'); await pg.waitForTimeout(
 const msg=await pg.evaluate(()=>document.getElementById('scmsg').innerText); console.log('MSG',msg.slice(0,300));
 const rep=await who(); console.log('use in place',JSON.stringify(rep));
 ok(rep.o[0]===2&&rep.o[1]===9&&rep.at[0]===3.5&&rep.at[1]===4,'in place: Prelim uses only the workbook totals (2/9, 3.5/4)');
-ok(/All \d+ term grades match the workbook/.test(msg),'every grade matches the workbook');
+ok(/All \d+ term grades match the class record/.test(msg),'every grade matches the workbook');
 // the student's panel shows them
 await pg.click('.tabs [data-tab="totals"]').catch(()=>{}); await pg.waitForTimeout(200);
 const tiles=await pg.evaluate(()=>{const T=window.__T; return typeof T.oaOf==='function'?JSON.stringify(T.oaOf(T.students().find(x=>x.name.startsWith('Dela Cruz')),'p')):'';}); console.log('oaOf',tiles);

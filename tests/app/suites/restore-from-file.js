@@ -24,11 +24,11 @@ await T(([a,b])=>{const F=window.__FDB; F.raw.merge('gbs','q1',{s:{[a]:0}}); F.r
 const changed=await snap(); ok(JSON.stringify(changed)!==JSON.stringify(before),'the data changed after the backup');
 // ---- 3 a file that is not a backup is refused
 await pg.setInputFiles('#bkfile',{name:'notes.json',mimeType:'application/json',buffer:Buffer.from('{"hello":1}')}); await pg.waitForTimeout(600);
-ok(/not a Stamp Points backup/.test(await pg.textContent('#toast'))&&!(await pg.$('#bkgo')),'a JSON file that is not a backup is refused');
+ok(/not an Insinya backup/.test(await pg.textContent('#toast'))&&!(await pg.$('#bkgo')),'a JSON file that is not a backup is refused');
 // ---- 4 restore the backup
 await pg.setInputFiles('#bkfile',{name:name,mimeType:'application/json',buffer:Buffer.from(json)}); await pg.waitForTimeout(600);
 ok(!!(await pg.$('#bkgo')),'the backup is checked and Restore is offered');
-const txt=(await pg.textContent('#app')).replace(/\s+/g,' '); ok(/students/.test(txt),'it says what the backup holds');
+const txt=(await pg.textContent('#app')).replace(/\s+/g,' '); ok(/In the copy\s*Saved now\s*Students/.test(txt),'it says what the backup holds');
 await pg.click('#bkgo'); await pg.waitForTimeout(400); if(await pg.$('#bkgo'))await pg.click('#bkgo');
 for(let i=0;i<40&&!/Backup restored/.test(await pg.textContent('#toast'));i++)await pg.waitForTimeout(250);
 ok(/Backup restored/.test(await pg.textContent('#toast')),'restored');

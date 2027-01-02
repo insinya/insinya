@@ -103,7 +103,7 @@ await key('cancel');
 // full marks: refused for the exam, fine as a reward
 await scan('TMC card #'+info.C); ok(/full; nothing more fits/.test(await panel()),'C at 50/50: the exam choice says it is full');
 await key('k2');
-ok(/already at full marks or the limit/.test(await panel())&&!(await useOn()),'C at 50/50: adding to the exam refused');
+ok(/already has a perfect score or is at the limit/.test(await panel())&&!(await useOn()),'C at 50/50: adding to the exam refused');
 await key('rw1'); ok(await useOn(),'as a reward it is allowed');
 await key('cancel');
 

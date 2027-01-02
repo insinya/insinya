@@ -43,7 +43,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await pg.click('#gbsun'); await sleep(400); const s2=await snap();
  ok(blank0.every(s=>s2[s]===undefined||s2[s]===null),'Undo makes them blank again');
  await pg.fill('#gbsv',String(v)); await pg.selectOption('#gbsw','a'); await sleep(200); await pg.fill('#gbsv',String(v)); await pg.click('#gbsgo'); await sleep(150);
- ok(/Sure\? Replace/.test(await pg.textContent('#gbsgo')),'"everyone" asks first: '+(await pg.textContent('#gbsgo')));
+ ok(/Tap again to replace/.test(await pg.textContent('#gbsgo')),'"everyone" asks first: '+(await pg.textContent('#gbsgo')));
  await pg.click('#gbsgo'); await sleep(400); const s3=await snap();
  ok(mem.every(s=>s3[s]===v),'everyone in the block gets '+v);
  await pg.click('#gbsun'); await sleep(400); const s4=await snap();

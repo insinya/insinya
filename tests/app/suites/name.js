@@ -29,7 +29,7 @@ let bad=[]; for(const k of ['home','award','roll','scan','scores','@totalsg','@s
 ok(bad.length===0,'no screen says Class Status or an older name'+(bad.length?': '+bad:''));
 await pg.click('.tabs [data-tab="award"]'); await pg.waitForTimeout(150);
 ok(await pg.$eval('.mast .brand',e=>!!e.querySelector('svg[width="26"]')),'other screens show the i tile beside the screen title');
-ok(/return 'insinya'/.test(src)&&/insinya-lookup-qr/.test(src),'downloads are named insinya…');
+ok(/return 'insinya'/.test(src)&&/insinya-students-page-qr/.test(src),'downloads are named insinya…');
 ok(await pg.$eval('.sbrand .wm',e=>/Lora/.test(getComputedStyle(e).fontFamily)),'the wordmark is set in Lora');
 ok(await pg.$eval('.sfoot',e=>getComputedStyle(e).display==='block'&&e.querySelector('a[href="https://insinya.github.io/"]').textContent==='About Insinya'&&e.querySelector('a[href="https://github.com/insinya/insinya"]').textContent==='Source code'&&/Made in Bohol, for teachers/.test(e.textContent)),'v86: on a computer the side menu ends with About Insinya, Source code and Made in Bohol');
 await pg.click('.tabs [data-tab="@care"]'); await pg.waitForTimeout(150); await pg.click('[data-tab="guide"]'); await pg.waitForTimeout(150);

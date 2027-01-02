@@ -1394,5 +1394,57 @@
   "mustCount": 1,
   "needs": "",
   "timeout": 1800
+ },
+ {
+  "name": "v103-grades",
+  "tier": "quick",
+  "file": "../v103/grades.js",
+  "args": [],
+  "env": "",
+  "min": 70,
+  "must": "^ALL PASS$",
+  "needs": "",
+  "timeout": 900,
+  "mustCount": 1,
+  "browsers": false
+ },
+ {
+  "name": "v103-people",
+  "tier": "quick",
+  "file": "../v103/people.js",
+  "args": [],
+  "env": "",
+  "min": 53,
+  "must": "^ALL PASS$",
+  "needs": "",
+  "timeout": 900,
+  "mustCount": 1,
+  "browsers": false
+ },
+ {
+  "name": "v103-page",
+  "tier": "quick",
+  "file": "../v103/page.js",
+  "args": [],
+  "env": "",
+  "min": 25,
+  "must": "^ALL PASS$",
+  "needs": "",
+  "timeout": 600,
+  "mustCount": 1,
+  "browsers": false
+ },
+ {
+  "name": "v103-older",
+  "tier": "quick",
+  "file": "../v103/older.js",
+  "args": [],
+  "env": "",
+  "min": 9,
+  "must": "^ALL PASS$",
+  "needs": "",
+  "timeout": 200,
+  "mustCount": 1,
+  "browsers": true
  }
 ]

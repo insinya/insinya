@@ -23,10 +23,10 @@ const li=await pg.$('#lnk'); if(li){await pg.fill('#lnk',link); await pg.dispatc
 await T(()=>{window.__files={}; window.__b64=null;}); await pg.click('#dlcards');
 const html=await getFile('stamp-cards');
 ok(html.length>1000,'printable cards downloaded');
-const cards=await T(h=>{const d=new DOMParser().parseFromString(h,'text/html'); return [...d.querySelectorAll('.c')].map(c=>({nm:(c.querySelector('.nm')||{}).textContent,id:(c.querySelector('.id')||{}).textContent,cd:(c.querySelector('.cd')||{}).textContent,qr:!!c.querySelector('svg,img,table')}));},html);
+const cards=await T(h=>{const d=new DOMParser().parseFromString(h,'text/html'); return [...d.querySelectorAll('.k')].map(c=>({nm:(c.querySelector('.nm')||{}).textContent,front:[(c.querySelector('.c .nm')||{}).textContent?'':'x',(c.querySelector('.c .cd')||{}).textContent||''].join(''),id:(c.querySelector('.id')||{}).textContent,cd:(c.querySelector('.cd')||{}).textContent,qr:!!c.querySelector('svg,img,table')}));},html);
 ok(cards.length===n,'a card for every student ('+cards.length+')');
 const byName={}; rows.forEach(r=>byName[r[1]]=r);
-ok(cards.every(c=>c.qr&&byName[c.nm]&&c.cd==='Code: '+byName[c.nm][3]),'each card shows the same code as the codes list, and a QR code');
+ok(cards.every(c=>c.qr&&byName[c.nm]&&c.cd===byName[c.nm][3]&&!/[A-Z0-9]{3}-[A-Z0-9]{3}/.test(c.front)),'each card has a QR code on the front and, on the back only, the same code as the codes list');
 // the card's QR text is the app link + #student, which the scanner reads as that student
 const sid=await T(()=>window.__T.students()[4].id);
 const who=await T(t=>{window.__T.scHandle(t); return document.getElementById('scres')?document.getElementById('scres').textContent:'';},link+'#'+sid);

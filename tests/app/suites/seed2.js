@@ -23,7 +23,7 @@ console.log('FINAL',await pg.evaluate(()=>{const T=window.__T; return ['Dela Cru
 const g=await pg.evaluate(()=>{const T=window.__T, s=T.students().find(x=>x.name.startsWith('Dela Cruz')); const g=T.gradeOf(s,'p'); return {o:g.c.o,at:g.c.at,pct:g.pct,full:g.full,r:g.r};}); console.log('Dela Cruz prelim',JSON.stringify(g));
 ok(g.o.ci&&g.o.ci.g===2&&g.at.got===3.5&&g.at.max===4,'participation 0+2 and attendance 3.5 of 4 counted in the Prelim grade');
 ok(g.full,'the Prelim grade is complete without any roll call in the app');
-const txt=await pg.textContent('#app'); ok(/Brought in from a class record/.test(txt),'listed under the import, with a remove button');
+const txt=await pg.textContent('#app'); ok(/Imported from a class record/.test(txt),'listed under the import, with a remove button');
 // the score lists do not show them as participation scores
 ok(!(await pg.evaluate(()=>window.__T.gbItems('BSIT 1A','p','o').length)),'not counted among the participation score sheets');
 // remove them

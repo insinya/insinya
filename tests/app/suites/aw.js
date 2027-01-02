@@ -69,7 +69,7 @@ await pg.evaluate(()=>window.__undo());
 await pg.evaluate(()=>{const F=window.__FDB; F.__m=F.raw.merge; F.raw.merge=function(c,id,o){return c==='awd'?Promise.reject({code:'permission-denied'}):F.__m(c,id,o);};});
 const b7=(await TOT())[sid]; await pg.evaluate(id=>window.__T.award(id,5),sid); await pg.waitForTimeout(250);
 ok((await TOT())[sid][1]===b7[1]+5&&await nLeg()===2,'refused by the rules: saved the old way instead');
-await pg.click('.tabs [data-tab="award"]'); await pg.waitForTimeout(200); const tt=await pg.textContent('#app'); ok(/allow "awd" the same way/.test(tt),'a note on the Award tab tells how to fix the rules');
+await pg.click('.tabs [data-tab="award"]'); await pg.waitForTimeout(200); const tt=await pg.textContent('#app'); ok(/copy the newest rules from the set-up guide/.test(tt),'a note on the Award tab tells how to fix the rules');
 await pg.evaluate(()=>{const F=window.__FDB; F.raw.merge=F.__m;});
 // ---- the delete button in a student's history (a day-record entry)
 await pg.evaluate(()=>{window.__T.AW().legacyOnly=false;});

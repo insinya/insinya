@@ -52,7 +52,7 @@ await go(pg,'totals'); await pg.click('[data-term="p"]'); await pg.click('tr.clk
 await pg.evaluate(()=>document.querySelectorAll('details.rsec').forEach(d=>{d.open=true;})); const ch=await pg.$('[data-gbj]'); ok(!!ch,'score chips in the student record'); await ch.click(); await pg.waitForTimeout(200);
 ok(await pg.evaluate(()=>document.activeElement&&document.activeElement.hasAttribute('data-gs')),'tapping a chip opens the sheet on that student');
 // ---- second subject for BSIT 1B only
-await go(pg,'terms'); if(!await pg.isVisible('#sjadd'))await pg.click('details.fold:has(#sjadd) > summary'); await pg.click('#sjadd'); await pg.waitForTimeout(100);
+await go(pg,'classes'); if(!await pg.isVisible('#sjadd'))await pg.click('details.fold:has(#sjadd) > summary'); await pg.click('#sjadd'); await pg.waitForTimeout(100);
 const ids=await pg.$$eval('[data-sjn]',e=>e.map(x=>x.getAttribute('data-sjn')));
 await pg.fill(`[data-sjn="${ids[0]}"]`,'IT 101'); await pg.fill(`[data-sjn="${ids[1]}"]`,'GE 5');
 await pg.uncheck(`[data-sjb="${ids[1]}|BSIT 1A"]`); await pg.waitForTimeout(100);
@@ -62,6 +62,7 @@ await go(pg,'scores'); await pg.selectOption('#sjsel',ids[1]); await pg.waitForT
 ok(await pg.evaluate(()=>document.querySelector('#app').textContent.indexOf('BSIT 1A')<0),'second subject only lists its block');
 await pg.click('[data-gbt="p"]'); await pg.click('[data-gba="q"]'); await pg.fill('#gfm','10'); await pg.click('#gfsave'); await pg.waitForTimeout(100);
 d=await DATA(); ok(Object.values(d.gbi).some(i=>i.sj===ids[1]),'new quiz belongs to the second subject');
+await pg.evaluate(j=>{const D=window.__DATA,id=Object.keys(D.gbi).find(k=>D.gbi[k].sj===j); window.__T.gbPut(id,window.__T.students()[15].id,'8');},ids[1]); await pg.waitForTimeout(200); /* v103: a quiz counts once somebody has a score */
 const g=await pg.evaluate(j=>{const S=window.__T.students(); return [window.__T.gradeOf(S[0],'p',j).no,window.__T.gradeOf(S[15],'p',j).c.q.k,window.__T.gradeOf(S[15],'p','main').c.q.k];},ids[1]);
 ok(g[0]===true&&g[1]===1&&g[2]===1,'grades are kept per subject');
 await pg.evaluate(()=>window.__FDB.raw.merge('config','f',{sv:{p:1}}));

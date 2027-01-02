@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Insinya students' page. Copyright (C) 2026 Ryan Greg. Free software under the GNU AGPL v3 or later. Source code: https://github.com/insinya/insinya --><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACG0lEQVRYhe2XS2sTURiGn+90TNowEwiaCNYLbpQqpRpwEYqQrRs3JUSJLu3GH+AfULxs/QelGMuIC8FNoJCNCy20seqiSkWK4KVqNdNaYy7HRdOkUpGZTJp0kXc1M2fme5/DvDPnfMJWJZOGNRjLaPRFEUaAGKDwpxrwGSgIOlt8/+Ue+Xxlc1A2D8zL6SHRtQfACZ+G/5fmFcKYM2kvNADq5k+AyI6aN7UCJJxJe0FIJg3rYPT5js98u144JU4b1qHoJbR3cyuoMffUCCj56/qSo9DaVYnhcFBnDDRpr+YA186sM7S3zOiBRp64OzvAjach1zU0klZAvBUAQSPNDDO9FODmM/fmdcUVsK8VgG2VYmWOhqteH4sZfr7zr+vCo8VA4zx1vMTtmZDbDAAoo1VzgDcrBndmBvyU8P2X862uA7T8Ch6/DVDynLk2AET6NUfCVWIhzWGryvdfisUffZ0DuD66xnC0wrHIxvQLy4YvAM8ZuDptMp4zWzb0DdBu9QB6AD2AXQFQ66J/TQHLXQT4aACzwDk3d5sBzcPzRfqN5pbn1tlVVsuK8ZzJu6LnNWHOQMsUol0B/CwLV3LWP8c+rHmPk2i5v9GYDEYLCCc9V/CneadEXJHPVxDG6u1SZyR8Q6kUtl1VAPVGMQG87ID9PKISzsTUa7Z2xwCkUn3hoM5o5AJwCtjfpvb8EzAnWrLF3zqLbTc2c38ACl2brZqZmHgAAAAASUVORK5CYII="><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 112 112%22%3E%3Crect width=%22112%22 height=%22112%22 rx=%2226%22 fill=%22%230D5C55%22/%3E%3Cg fill=%22%23F5C542%22 transform=%22translate(37.95 13.25) scale(0.95)%22%3E%3Cpath d=%22M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z%22/%3E%3Crect x=%2213.2%22 y=%224%22 width=%224%22 height=%2228%22 rx=%221%22/%3E%3Cpath d=%22M17.2 4 H34 L28 11 L34 18 H17.2 Z%22/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAAEkElEQVR4nO3cT4iUdRzH8eeZmZ1xZnyezfyTS+6MsB0UZTEkEIogD4kGgYe9xObB6Bh06hBdQ+giFoJehIq6BR3E6NAlQyIhW4KUSC+bq7FG0bPrTjvz/KaDFubuR8Z5fuNv9ve8X7dhHh6+z8N7Zp7f7sMTRtNTAbCagusBMLyIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QAONCLz2mSrVuoGQWCC4PxsaVvcnRhNrez80m+lT69UrOzKuTzGcfyFhWefbP/38tWdwcx86ektnex7nk2K712sZt/PkMjjz8pY/X9fEoUwKBe72Xe7sBwe+SKav+3PKfXnSNxqm/Dol9Hl34uuB7GJOOx453zt619HXE9hGXFY8MH31Q9/Wud6CvuII6uz1yrHvqu5nmIgiCOTmfnSG1+tNxYuZ4cRcfRvNilOn4uWLCyBhxRx9Mm/hetKPh/b4Hi5cF2JOPrRagc3Fv0/df4f4SBEle4nL/21uWZcDzJYxNGnRmQ+PphUvf7fFHH0b8+Wzon9SSF0PcfAEEcmL08sv/XMbddTDApxZPXm3qUju/52PcVAEIcF7z63+Py2dg8brjHEYcFIoXvmQLLjcd/+Vkocdqwvdz86lHi2uCUOa/xb3Hp0KBlcT4qpsbAkLYTB0d2tkz94cm8HcQRBEJyaqV6Y41Tcj58VSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBKY9xmO79t4umXt00bk0e4/j8avnel1f/LP54y/MnbfQnjKanXM/gwNa6qfzbw9xC2LZx67l/cnrL9c0cPHolO84RJOKARByQcnrNsdLWumlGpjGaXk8KF+Z8e4p5f3IXR7kYjNVNM06bcdqMTSNOt8dm4rG0PnL3McTvX6oSxx0+xzFaMc3YbI9NI06b8d0gxiPj8VO87PIqjp0b01d2tJqjphmnjchUS54+k/xR8SqOyU2d1ydbrqfwB6sVSMQBiTggeXXNcfZa+dsbG1Z9a9emzpkDySOfaG3zKo7FdrjYXn2dunEd35EPjVMGiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QDWnH5xYUPFqHfjcrfH/Rx+annP5s4DNnj7m/ovfxQffsC1x5849o21n6jJOHo3HqXjUfqADeKRXjtb6/hZgUQckIgDkj/XHJ/9XIl6vurM4tZSXj5RYTQ95XoGDKm8fAjQB+KARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKA9A8OLsObvURpTgAAAABJRU5ErkJggg==">
+<head><!-- Insinya students' page. Copyright (C) 2026 Ryan Greg. Free software under the GNU AGPL v3 or later. Source code: https://github.com/insinya/insinya --><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACG0lEQVRYhe2XS2sTURiGn+90TNowEwiaCNYLbpQqpRpwEYqQrRs3JUSJLu3GH+AfULxs/QelGMuIC8FNoJCNCy20seqiSkWK4KVqNdNaYy7HRdOkUpGZTJp0kXc1M2fme5/DvDPnfMJWJZOGNRjLaPRFEUaAGKDwpxrwGSgIOlt8/+Ue+Xxlc1A2D8zL6SHRtQfACZ+G/5fmFcKYM2kvNADq5k+AyI6aN7UCJJxJe0FIJg3rYPT5js98u144JU4b1qHoJbR3cyuoMffUCCj56/qSo9DaVYnhcFBnDDRpr+YA186sM7S3zOiBRp64OzvAjach1zU0klZAvBUAQSPNDDO9FODmM/fmdcUVsK8VgG2VYmWOhqteH4sZfr7zr+vCo8VA4zx1vMTtmZDbDAAoo1VzgDcrBndmBvyU8P2X862uA7T8Ch6/DVDynLk2AET6NUfCVWIhzWGryvdfisUffZ0DuD66xnC0wrHIxvQLy4YvAM8ZuDptMp4zWzb0DdBu9QB6AD2AXQFQ66J/TQHLXQT4aACzwDk3d5sBzcPzRfqN5pbn1tlVVsuK8ZzJu6LnNWHOQMsUol0B/CwLV3LWP8c+rHmPk2i5v9GYDEYLCCc9V/CneadEXJHPVxDG6u1SZyR8Q6kUtl1VAPVGMQG87ID9PKISzsTUa7Z2xwCkUn3hoM5o5AJwCtjfpvb8EzAnWrLF3zqLbTc2c38ACl2brZqZmHgAAAAASUVORK5CYII="><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 112 112%22%3E%3Crect width=%22112%22 height=%22112%22 rx=%2226%22 fill=%22%230D5C55%22/%3E%3Cg fill=%22%23F5C542%22 transform=%22translate(37.95 13.25) scale(0.95)%22%3E%3Cpath d=%22M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z%22/%3E%3Crect x=%2213.2%22 y=%224%22 width=%224%22 height=%2228%22 rx=%221%22/%3E%3Cpath d=%22M17.2 4 H34 L28 11 L34 18 H17.2 Z%22/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAAEkElEQVR4nO3cT4iUdRzH8eeZmZ1xZnyezfyTS+6MsB0UZTEkEIogD4kGgYe9xObB6Bh06hBdQ+giFoJehIq6BR3E6NAlQyIhW4KUSC+bq7FG0bPrTjvz/KaDFubuR8Z5fuNv9ve8X7dhHh6+z8N7Zp7f7sMTRtNTAbCagusBMLyIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QAONCLz2mSrVuoGQWCC4PxsaVvcnRhNrez80m+lT69UrOzKuTzGcfyFhWefbP/38tWdwcx86ektnex7nk2K712sZt/PkMjjz8pY/X9fEoUwKBe72Xe7sBwe+SKav+3PKfXnSNxqm/Dol9Hl34uuB7GJOOx453zt619HXE9hGXFY8MH31Q9/Wud6CvuII6uz1yrHvqu5nmIgiCOTmfnSG1+tNxYuZ4cRcfRvNilOn4uWLCyBhxRx9Mm/hetKPh/b4Hi5cF2JOPrRagc3Fv0/df4f4SBEle4nL/21uWZcDzJYxNGnRmQ+PphUvf7fFHH0b8+Wzon9SSF0PcfAEEcmL08sv/XMbddTDApxZPXm3qUju/52PcVAEIcF7z63+Py2dg8brjHEYcFIoXvmQLLjcd/+Vkocdqwvdz86lHi2uCUOa/xb3Hp0KBlcT4qpsbAkLYTB0d2tkz94cm8HcQRBEJyaqV6Y41Tcj58VSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBKY9xmO79t4umXt00bk0e4/j8avnel1f/LP54y/MnbfQnjKanXM/gwNa6qfzbw9xC2LZx67l/cnrL9c0cPHolO84RJOKARByQcnrNsdLWumlGpjGaXk8KF+Z8e4p5f3IXR7kYjNVNM06bcdqMTSNOt8dm4rG0PnL3McTvX6oSxx0+xzFaMc3YbI9NI06b8d0gxiPj8VO87PIqjp0b01d2tJqjphmnjchUS54+k/xR8SqOyU2d1ydbrqfwB6sVSMQBiTggeXXNcfZa+dsbG1Z9a9emzpkDySOfaG3zKo7FdrjYXn2dunEd35EPjVMGiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIA1LJ9QDWnH5xYUPFqHfjcrfH/Rx+annP5s4DNnj7m/ovfxQffsC1x5849o21n6jJOHo3HqXjUfqADeKRXjtb6/hZgUQckIgDkj/XHJ/9XIl6vurM4tZSXj5RYTQ95XoGDKm8fAjQB+KARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKA9A8OLsObvURpTgAAAABJRU5ErkJggg==">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Insinya</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&amp;text=nsinya&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&text=nsinya&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -96,26 +96,26 @@ details.per{border-radius:12px}
 .err{border-radius:0 8px 8px 0}
 .wm{font-family:'Lora','Noto Serif',Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:0}.wm{letter-spacing:-.015em;white-space:nowrap}.wm .wi{display:inline-block;height:.86em;width:.34em;vertical-align:baseline;margin-right:.02em;fill:#F5C542}.wm.lt{color:var(--ink)}.wm.lt .wi{fill:#A97C12}.wtag{display:block;font:500 11.5px/1.35 var(--sans);letter-spacing:0;opacity:.85;margin-top:3px}.mast h1.wm{font-family:'Lora','Noto Serif',Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:0}
 </style>
-
+</head><body>
 <main>
 <header class="mast">
-<div class="brand"><h1 class="wm"><span role="img" aria-label="Insinya"><svg class="wi" viewBox="0 0 34 86" aria-hidden="true"><path d="M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z"></path><rect x="13.2" y="4" width="4" height="28" rx="1"></rect><path d="M17.2 4 H34 L28 11 L34 18 H17.2 Z"></path></svg>nsinya</span></h1></div>
+<div class="brand"><h1 class="wm"><span role="img" aria-label="Insinya"><svg class="wi" viewBox="0 0 34 86" aria-hidden="true"><path d="M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z"/><rect x="13.2" y="4" width="4" height="28" rx="1"/><path d="M17.2 4 H34 L28 11 L34 18 H17.2 Z"/></svg>nsinya</span></h1></div>
 <p class="inst">Sample School</p>
 <p class="mute" id="upd"></p>
-<div class="sun"></div><svg class="hills" viewBox="0 0 460 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C25 18 70 18 100 52Z" fill="#2E8A6E"></path><path d="M70 52 C100 10 150 10 185 52Z" fill="#3C9C7C"></path><path d="M165 52 C190 24 225 24 250 52Z" fill="#2E8A6E"></path><path d="M225 52 C260 6 310 6 345 52Z" fill="#4BAE8A"></path><path d="M325 52 C350 22 385 22 405 52Z" fill="#3C9C7C"></path><path d="M385 52 C410 14 445 14 470 52Z" fill="#2E8A6E"></path></svg>
+<div class="sun"></div><svg class="hills" viewBox="0 0 460 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C25 18 70 18 100 52Z" fill="#2E8A6E"/><path d="M70 52 C100 10 150 10 185 52Z" fill="#3C9C7C"/><path d="M165 52 C190 24 225 24 250 52Z" fill="#2E8A6E"/><path d="M225 52 C260 6 310 6 345 52Z" fill="#4BAE8A"/><path d="M325 52 C350 22 385 22 405 52Z" fill="#3C9C7C"/><path d="M385 52 C410 14 445 14 470 52Z" fill="#2E8A6E"/></svg>
 </header>
 <form id="f" class="card" autocomplete="off">
-<p class="mute" style="margin:0 0 14px">Enter your student ID, the code your instructor gave you, and your name.</p>
-<label for="sid">Student ID</label><input id="sid" required="" autocapitalize="characters">
-<label for="cd">Code</label><input id="cd" required="" autocapitalize="characters" autocomplete="off">
-<label for="nmi">Name</label><input id="nmi" required="" autocapitalize="words" autocomplete="off" placeholder="First name, last name or full name">
-<button id="go" type="submit" disabled="">Loading…</button>
-<div class="err" id="err" role="alert" hidden=""></div>
+<p class="mute" style="margin:0 0 14px">Enter your school ID, the code your instructor gave you, and your name.</p>
+<label for="sid">School ID</label><input id="sid" required autocapitalize="characters">
+<label for="cd">Code</label><input id="cd" required autocapitalize="characters" autocomplete="off">
+<label for="nmi">Name</label><input id="nmi" required autocapitalize="words" autocomplete="off" placeholder="First name, last name or full name">
+<button id="go" type="submit" disabled>Loading…</button>
+<div class="err" id="err" role="alert" hidden></div>
 </form>
-<div class="card" id="res" hidden="">
+<div class="card" id="res" hidden>
 <div class="who">Record of</div><div class="name" id="nm"></div>
 <div id="aw"></div><div id="mw"></div>
-<div class="grid"><div class="stat" id="tt"><svg class="stmp" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="140" fill="none" stroke="currentColor" stroke-width="14"></circle><circle cx="150" cy="150" r="110" fill="none" stroke="currentColor" stroke-width="7"></circle><g fill="currentColor" transform="translate(113 62) scale(1.95)"><path d="M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z"></path><rect x="13.2" y="4" width="4" height="28" rx="1"></rect><path d="M17.2 4 H34 L28 11 L34 18 H17.2 Z"></path></g></svg><b id="t"></b><span class="mute">Stamp points</span><span class="mute sm">not part of your grade</span></div><div class="stat" id="pt" hidden=""><b id="pc"></b><span class="mute" id="pl">Class participation</span><span class="mute sm" id="pci" hidden=""></span></div><div class="stat" id="atl" hidden=""><b id="ac"></b><span class="mute">Attendance</span><span class="mute sm" id="aci" hidden=""></span></div></div>
+<div class="grid"><div class="stat" id="tt"><svg class="stmp" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="140" fill="none" stroke="currentColor" stroke-width="14"/><circle cx="150" cy="150" r="110" fill="none" stroke="currentColor" stroke-width="7"/><g fill="currentColor" transform="translate(113 62) scale(1.95)"><path d="M5 37.5 L20 35.5 V82.5 H27 V86 H4 V82.5 H11 V40.5 H5 Z"/><rect x="13.2" y="4" width="4" height="28" rx="1"/><path d="M17.2 4 H34 L28 11 L34 18 H17.2 Z"/></g></svg><b id="t"></b><span class="mute">Stamp points</span><span class="mute sm">not part of your grade</span></div><div class="stat" id="pt" hidden><b id="pc"></b><span class="mute" id="pl">Class participation</span><span class="mute sm" id="pci" hidden></span></div><div class="stat" id="atl" hidden><b id="ac"></b><span class="mute">Attendance</span><span class="mute sm" id="aci" hidden></span></div></div>
 <div id="hs"></div>
 <div id="ps"></div>
 <div id="as"></div>
@@ -123,14 +123,19 @@ details.per{border-radius:12px}
 <p class="mute" id="up"></p>
 <button id="back" type="button">Look up another</button>
 </div>
+<details class="card" id="pv"><summary>Privacy</summary><p class="mute">Your instructor keeps your name, school ID, attendance, participation, scores and grades for the class record. This page receives a locked copy, and it opens only with your school ID, private code and name. Nothing you type here is sent or saved. To correct your record, or to ask about your data, talk to your instructor or your school’s data protection officer.</p></details>
 </main>
 <script>
 (function(){
 var enc=new TextEncoder(), data=null;
 var PUB=null;
 function getJ(doc,file){
-  if(!PUB)return fetch(file,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});
-  return fetch('https://firestore.googleapis.com/v1/projects/'+PUB.projectId+'/databases/(default)/documents/pub/'+doc+'?key='+encodeURIComponent(PUB.apiKey),{cache:'no-store'})
+  var ac=window.AbortController?new AbortController():null, to, o={cache:'no-store'}; if(ac)o.signal=ac.signal;
+  return Promise.race([getJ0(doc,file,o),new Promise(function(a,b){to=setTimeout(function(){b(new Error('net'));if(ac)ac.abort();},20000);})]).then(function(x){clearTimeout(to);return x;},function(){clearTimeout(to);throw new Error('net');});
+}
+function getJ0(doc,file,o){
+  if(!PUB)return fetch(file,o).then(function(r){if(!r.ok)throw new Error('http');return r.json();});
+  return fetch('https://firestore.googleapis.com/v1/projects/'+PUB.projectId+'/databases/(default)/documents/pub/'+doc+'?key='+encodeURIComponent(PUB.apiKey),o)
     .then(function(r){if(!r.ok)throw new Error('http');return r.json();})
     .then(function(d){return JSON.parse(d.fields.j.stringValue);});
 }
@@ -155,14 +160,15 @@ function derive(id,cd,nn,v,it,salt){
 }
 getJ('manifest','student-data.json')
 .then(function(d){data=d;idle();if(d.sch){var iq=document.querySelectorAll('.inst');for(var ii=0;ii<iq.length;ii++)iq[ii].textContent=d.sch;}if(Number(d.n)===0){data=null;$('go').disabled=true;$('go').textContent='Not available yet';fail('Your instructor has not published this semester\'s records yet. Check again later.');}var ue=$('upd'); if(ue&&d.at){var du=new Date(d.at); ue.textContent='Last updated '+hDay(du.getFullYear()*10000+(du.getMonth()+1)*100+du.getDate())+', '+du.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}})
-.catch(function(){$('go').textContent='Unavailable';fail(window.__nolink?'This link is not complete. Ask your teacher for the full lookup link.':'Could not load the points data. Please try again later.');});
+.catch(function(){if(window.__nolink){$('go').textContent='Unavailable';fail('This link is not complete. Ask your instructor for the full link.');return;}
+  var g=$('go');g.textContent='Try again';g.disabled=false;g.type='button';g.onclick=function(){location.reload();};fail('The records could not be loaded. Check your internet connection, then tap Try again.');});
 var PN={p:'Prelim',m:'Midterm',s:'Semi-final',f:'Final'}, CN=[['q','Quizzes','Q'],['a','Activities','A'],['o','Class participation','O'],['j','Projects','P']];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function of(a,b){return b!=null?a+' / '+b:String(a);}
 var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function hDay(n){if(!n)return 'No date'; var y=Math.floor(n/10000),m=Math.floor(n/100)%100,d=n%100, dt=new Date(y,m-1,d); return WDN[dt.getDay()]+' '+d+' '+MON[m-1]+' '+y;}
 function rr(x){return Math.round(x*100)/100;}
-/* totals brought in from a class record: [got, out of, replaces the app's own days] per term */
+/* totals imported from a class record: [got, out of, replaces the app's own days] per term */
 function ciTot(c,skip){var g=0,m=0; Object.keys(c||{}).forEach(function(t){if(skip&&skip(t))return; g+=c[t][0]; m+=c[t][1];}); return [rr(g),rr(m)];}
 var TKL=['p','m','s','f'];
 function tmOf(n,ts){var k=0; if(ts)for(var i=1;i<4;i++){if(ts[i]&&n>=ts[i])k=i;} return TKL[k];}
@@ -247,7 +253,7 @@ function renderPart(pd,pb,ts,ci,ps){
   var rows=(pd||[]).map(function(d,i){return [d,(pb||'').charAt(i)==='1'];}).sort(function(a,b){return b[0]-a[0];});
   var live=rows.filter(function(r){var t=tmOf(r[0],ts); return !(C&&C[t]&&C[t][2]);});
   var got=live.filter(function(r){return r[1];}).length, nd=live.length, ct=C?ciTot(C):null, roll=ps==='t';
-  var YES=roll?'Took part':'Active', NO=roll?'\u2013':'Inactive';
+  var YES='Took part', NO=roll?'\u2013':'No record';
   $('pl').textContent='Class participation'; tile.hidden=false;
   if(nd){$('pc').textContent=got+' / '+nd; if(ct){$('pci').textContent='+ '+ct[0]+' / '+ct[1]+' class record'; $('pci').hidden=false;}}
   else {$('pc').textContent=ct[0]+' / '+ct[1]; $('pci').textContent='class record'; $('pci').hidden=false;}
@@ -296,7 +302,7 @@ function renderSc(list){
 $('f').onsubmit=function(ev){
   ev.preventDefault(); if(!data)return;
   var id=norm($('sid').value), cd=norm($('cd').value), nn=norm($('nmi').value); $('err').hidden=true;
-  if(!id||!cd||!nn){fail('Enter your student ID, code and name.');return;}
+  if(!id||!cd||!nn){fail('Enter your school ID, code and name.');return;}
   $('go').disabled=true; $('go').textContent='Checking… this takes a moment';
   var sh, v=Number(data.v)||1;
   (v>=2&&data.n>1?crypto.subtle.digest('SHA-256',enc.encode('shard|'+id)).then(function(h){return new Uint8Array(h)[0]%data.n;}):Promise.resolve(0)).then(function(si){
@@ -321,10 +327,10 @@ $('f').onsubmit=function(ev){
     $('tt').hidden=r.t==null||(Number(r.t)===0&&!(r.h&&r.h.length)&&!r.bo);
     $('up').textContent='';
     $('f').hidden=true; $('res').hidden=false;
-  }).catch(function(e){fail(e&&e.message==='http'?'Could not load the records. Please try again later.':'Student ID, code or name not recognized. Check them and try again. If you lost your code, ask your instructor.');}).then(idle);
+  }).catch(function(e){fail(e&&e.message==='nf'?'School ID, code or name not recognized. Check them and try again. If you lost your code, ask your instructor.':'Your record could not be loaded. Check your internet connection and try again. Your ID and code may still be correct.');}).then(idle);
 };
 $('back').onclick=function(){$('sid').value='';$('cd').value='';$('nmi').value='';$('res').hidden=true;$('f').hidden=false;};
 })();
 </script>
-
+</body>
 </html>

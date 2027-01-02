@@ -62,10 +62,10 @@ async function screens(az){
   ok(rows.every((r,i)=>r[3]===own[i].slice(0,3)+'-'+own[i].slice(3)),tag+': every code in the list is that student\'s own code (worked out one by one)');
   const li=await pg.$('#lnk'); if(li){await pg.fill('#lnk','https://example.com/insinya/admin.html'); await pg.dispatchEvent('#lnk','input'); await pg.click('#savelink'); await pg.waitForTimeout(300);}
   await T(()=>{window.__files={}; window.__b64=null;}); await pg.click('#dlcards'); const html=await files('stamp-cards');
-  const cards=await T(h=>{const d=new DOMParser().parseFromString(h,'text/html'); return [...d.querySelectorAll('.c')].map(c=>({nm:(c.querySelector('.nm')||{}).textContent,cd:(c.querySelector('.cd')||{}).textContent}));},html||'');
+  const cards=await T(h=>{const d=new DOMParser().parseFromString(h,'text/html'); return [...d.querySelectorAll('.k')].map(c=>({nm:(c.querySelector('.nm')||{}).textContent,cd:(c.querySelector('.cd')||{}).textContent}));},html||'');
   const cardIds=await T(cs=>cs.map(c=>{const s=window.__T.students().find(s=>s.name===c.nm); return s?s.id:'?';}),cards);
   const ownC=await T(ids=>Promise.all(ids.map(id=>window.__T.lkCodes([window.__T.students().find(s=>s.id===id)]).then(c=>c[0]))),cardIds);
-  ok(cards.length>10&&cards.every((c,i)=>c.cd==='Code: '+ownC[i].slice(0,3)+'-'+ownC[i].slice(3)),tag+': every card carries its own student\'s code ('+cards.length+' cards)');
+  ok(cards.length>10&&cards.every((c,i)=>c.cd===ownC[i].slice(0,3)+'-'+ownC[i].slice(3)),tag+': every card carries its own student\'s code ('+cards.length+' cards)');
   ok(same(cardIds,want(cardIds,az)),tag+': cards in order');
 }
 await screens(false);

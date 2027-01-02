@@ -14,7 +14,7 @@ const bk=JSON.parse(Buffer.from(await T(()=>window.__b64),'base64').toString('ut
 // make it an old backup: every stamp in the older one-record-per-stamp format, no day records
 let n=0; const aw={}; Object.values(bk.c.awd||{}).forEach(d=>{const x=d.j?JSON.parse(d.j):d; Object.entries(x.e||{}).forEach(([id,e])=>{const r={sid:e.sid,pts:e.pts,ts:e.ts}; if(e.adj)r.adj=true; if(e.rw)r.rw=1; aw[id]=r; n++;});});
 Object.entries(bk.c.awards||{}).forEach(([id,e])=>{aw[id]=e.j?JSON.parse(e.j):e;});
-bk.c.awards=aw; bk.c.awd={};
+bk.c.awards=aw; bk.c.awd={}; delete bk.n;   /* older backups carry no count */
 ok(n>=20,'the old backup holds '+Object.keys(aw).length+' stamps in the older format');
 await pg.setInputFiles('#bkfile',{name:'old-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bk))}); await pg.waitForTimeout(600);
 await pg.click('#bkgo'); await pg.waitForTimeout(400); if(await pg.$('#bkgo'))await pg.click('#bkgo');

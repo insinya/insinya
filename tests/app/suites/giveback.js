@@ -26,7 +26,7 @@ let t=await rec(); ok(!/no longer fit/.test(t),'no warning while the exam has no
 // ---- scored 30: room 20, so 25 do not fit
 await T(id=>window.__FDB.raw.merge('gbs','mid',{s:{[id]:30}}),S.id); await pg.clock.runFor(400);
 a=await st(); ok(a.sb===20,'scored 30/50: +20 goes on (50/50)');
-t=await rec(); ok(/25 used points no longer fit on Midterm exam \(full marks or the limit\), so they add nothing/.test(t)&&!!(await pg.$('[data-sgb]')),'the record says 25 used points no longer fit, with Give them back');
+t=await rec(); ok(/25 used points no longer fit on Midterm exam \(a perfect score or the limit\), so they add nothing/.test(t)&&!!(await pg.$('[data-sgb]')),'the record says 25 used points no longer fit, with Give them back');
 await pg.click('.tabs [data-tab="scores"]'); await pg.clock.runFor(200); await pg.click('[data-gbo="mid"]'); await pg.clock.runFor(300);
 t=(await pg.textContent('#app')).replace(/\s+/g,' ');
 ok(/1 student has used points that no longer fit on Midterm exam\./.test(t)&&t.includes(S.name+' · 25 points'),'the exam sheet lists '+S.name+' · 25 points');

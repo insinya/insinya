@@ -126,6 +126,8 @@ for(const seed of SEEDS){
 
 // 5 a big class: 321 students, every screen
 { const pg=await open(b,{width:390,height:844},'terms&gb&big'); const times=[];
+  /* the one-time move of older roll calls comes first: the stand-in database redraws for every save, so it is not part of this timing */
+  for(let i=0;i<120&&!(await pg.evaluate(()=>{const A=window.__DATA.att2||{},k=Object.keys(A); return k.length&&k.every(x=>A[x].mig)&&!Object.keys(window.__DATA.awards||{}).length;}));i++)await new Promise(r=>setTimeout(r,500)); await new Promise(r=>setTimeout(r,1500));
   for(const k of ['home','award','roll','scan','scores','@totalsg','@setup','@care']){const t0=Date.now();
     await pg.click('.tabs [data-tab="'+k+'"]'); await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r()))); times.push(k+' '+(Date.now()-t0)+'ms');}
   const slow=times.filter(x=>Number(x.split(' ')[1].replace('ms',''))>1500);

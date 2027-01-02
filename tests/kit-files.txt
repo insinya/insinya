@@ -112,6 +112,11 @@ tests/app/suites/wbcheck.py
 tests/app/suites/webcam.js
 tests/app/suites/wrong-sheet-reasons.js
 tests/app/suites/yellow.js
+tests/app/v103/grades.js
+tests/app/v103/lib.js
+tests/app/v103/older.js
+tests/app/v103/page.js
+tests/app/v103/people.js
 tests/browser/app.spec.js
 tests/browser/students-page.spec.js
 tests/fixtures/app/gh-bent/200-l-fold-x-0.04-blur0.3.jpg

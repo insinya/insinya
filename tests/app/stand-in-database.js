@@ -65,13 +65,26 @@ function fbConnect(){
   DATA.scores.c0={r:rr};
   LOG.forEach(function(e,i){DATA.log['L'+i]={ts:Date.now()-i*72e5,k:e[0],t:e[1],sid:''};});
   window.__DATA=DATA; var LIS=[];
+  function __V(k,p,x){try{window.__viol=window.__viol||[]; window.__viol.push(k+' '+p+' '+x);}catch(e){}}
+  function __K(c,id,o,mg,cur){var P=c+'/'+id;
+    if(!String(id)||/\//.test(id)||id==='.'||id==='..'||/^__.*__$/.test(id)||String(id).length>1400)__V('BADID',P,'');
+    (function w(v,path,inA,cu){
+      if(v===undefined){__V('UNDEFINED',P,path);return;} if(typeof v==='function'){__V('FUNCTION',P,path);return;}
+      if(v&&v.__del){if(!mg)__V('DELETE-IN-SET',P,path);return;}
+      if(Array.isArray(v)){if(inA)__V('NESTED-ARRAY',P,path); v.forEach(function(x,i){w(x,path+'['+i+']',true);});return;}
+      if(v&&typeof v==='object'){var ks=Object.keys(v); if(mg&&!ks.length&&path&&cu&&typeof cu==='object'&&Object.keys(cu).length)__V('WIPES-MAP',P,path+' had '+Object.keys(cu).length);
+        ks.forEach(function(k){if(k===''||/^__.*__$/.test(k))__V('BADKEY',P,path+'.'+k); w(v[k],path+'.'+k,false,cu&&typeof cu==='object'?cu[k]:undefined);});}
+    })(o,'',false,cur);
+  }
+  function __S(c,id){try{var n=new Blob([JSON.stringify((DATA[c]||{})[id]||{})]).size; if(n>1000000)__V('TOOBIG',c+'/'+id,n);}catch(e){}}
+
   window.__LISC=window.__LISC||{}; function fire(c){if(window.__hold)return; if(window.__FIRE1&&c){var g=function(){LIS.forEach(function(f){if(f.c===c){try{f();}catch(e){}}});}; g(); setTimeout(g,0); return;} LIS.forEach(function(f){try{f();}catch(e){}}); if(window.__SDOUT)window.__SDOUT();}
   function snapDocs(col){return Object.keys(DATA[col]||{}).map(function(id){
     return {id:id,exists:true,hasPendingWrites:false,metadata:{hasPendingWrites:false,fromCache:false},data:function(){return DATA[col][id];}};});}
   function dr(path){var a=path.split('/');
     return {id:a[1],
       get:function(){var x=(DATA[a[0]]||{})[a[1]];return Promise.resolve({id:a[1],exists:!!x,data:function(){return x;}});},
-      set:function(o){ (DATA[a[0]]=DATA[a[0]]||{})[a[1]]=o; fire(a[0]); return Promise.resolve();},
+      set:function(o){ if(!a[1]||a.length>2)__V('BADID',path,''); (DATA[a[0]]=DATA[a[0]]||{})[a[1]]=o; __S(a[0],a[1]); fire(a[0]); return Promise.resolve();},
       update:function(o){var c=(DATA[a[0]]=DATA[a[0]]||{})[a[1]]||{};Object.keys(o).forEach(function(k){c[k]=o[k];});DATA[a[0]][a[1]]=c;return Promise.resolve();},
       delete:function(){delete (DATA[a[0]]||{})[a[1]];fire(a[0]);return Promise.resolve();},
       onSnapshot:function(cb){var f=function(){var x=(DATA[a[0]]||{})[a[1]];cb({id:a[1],exists:!!x,data:function(){return x;}});}; f.c=a[0]; LIS.push(f); f(); return function(){};}};}
@@ -100,16 +113,18 @@ function fbConnect(){
         markMany:function(recs){recs.forEach(function(r){doc(r.day).e[r.sid]=r.ts;}); setTimeout(out,0); return Promise.resolve();},
         unmark:function(d,sids){var C=DATA.scansd||{}; Object.keys(C).forEach(function(k){var x=C[k]; if(x&&Number(x.day)===Number(d))(sids||[]).forEach(function(s){delete x.e[s];});}); setTimeout(out,0); return Promise.resolve();},
         listen:function(cb){L.push(cb); var SD=view(); cb(Object.keys(SD).map(function(d){return {day:Number(d),e:JSON.parse(JSON.stringify(SD[d]))};})); return function(){};}};})(),
-    raw:{set:function(c,id,o){(DATA[c]=DATA[c]||{})[id]=JSON.parse(JSON.stringify(o));fire(c);return Promise.resolve();},
-      merge:function(c,id,o){var col=(DATA[c]=DATA[c]||{}), cur=col[id]||{};
+    raw:{set:function(c,id,o){__K(c,id,o,false);(DATA[c]=DATA[c]||{})[id]=JSON.parse(JSON.stringify(o));__S(c,id);fire(c);return Promise.resolve();},
+      merge:function(c,id,o){var col=(DATA[c]=DATA[c]||{}), cur=col[id]||{};__K(c,id,o,true,cur);
         (function mg(dst,src){Object.keys(src).forEach(function(k){var v=src[k];
           if(v&&v.__del){delete dst[k];return;}
-          if(v&&typeof v==='object'&&!Array.isArray(v)){if(!dst[k]||typeof dst[k]!=='object')dst[k]={}; mg(dst[k],v);} else dst[k]=v;});})(cur,o);
-        col[id]=cur; window.__writes=(window.__writes||0)+1; fire(c); return Promise.resolve();},
+          if(v&&typeof v==='object'&&!Array.isArray(v)){if(!Object.keys(v).length){dst[k]={};return;} /* as Firestore does: an empty map replaces the stored one */ if(!dst[k]||typeof dst[k]!=='object')dst[k]={}; mg(dst[k],v);} else dst[k]=v;});})(cur,o);
+        col[id]=cur; __S(c,id); window.__writes=(window.__writes||0)+1; fire(c); return Promise.resolve();},
       listen:function(c,cb){var f=function(){cb(Object.keys(DATA[c]||{}).map(function(id){return {id:id,data:JSON.parse(JSON.stringify(DATA[c][id])),pending:false};}),{});};f.c=c; LIS.push(f);f();return function(){};}},
     del:function(){return {__del:1};}
   };
   window.__FDB=FDB;
+  /* v103: the older suites change grade settings freely, so the new question is answered "yes" for them; a suite that tests the question sets window.__ask */
+  new MutationObserver(function(){if(window.__ask)return; var d=document.getElementById('askov'), y=d&&d.querySelector('#askyes'), i=d&&d.querySelector('#asknote'); if(i)i.value='test'; if(y)y.click();}).observe(document.documentElement,{childList:true,subtree:true});
   return Promise.resolve([FDB,{save:function(o){
     window.__name=o.filename; window.__files=window.__files||{}; if(typeof o.data==='string'){window.__files[o.filename]=o.data;}
     if(o.data&&o.data.arrayBuffer)return o.data.arrayBuffer().then(function(ab){
