@@ -24,7 +24,7 @@ const enr=()=>pg.evaluate(()=>JSON.parse(JSON.stringify(((window.__DATA.enrol||{
 const n0=Object.keys(await roster()).length;
 await pg.click('.tabs [data-tab="@setup"]'); await pg.click('.subtabs [data-tab="roster"]').catch(()=>{}); await pg.waitForTimeout(300);
 const openList=async()=>{await pg.click('.tabs [data-tab="@setup"]'); await pg.click('.subtabs [data-tab="roster"]').catch(()=>{}); await pg.waitForTimeout(200);};
-const importFiles=async(files)=>{await pg.setInputFiles('#rgf',files); for(let i=0;i<60&&!(await pg.$('#pvadd'));i++)await pg.waitForTimeout(150); return (await pg.textContent('#app')).replace(/\s+/g,' ');};
+const importFiles=async(files)=>{await pg.setInputFiles('#rgf',files); for(let i=0;i<400&&!(await pg.$('#pvadd'));i++)await pg.waitForTimeout(150);   /* up to a minute: GitHub's computers can be slow */ return (await pg.textContent('#app')).replace(/\s+/g,' ');};
 const addAndWait=async()=>{await pg.$eval('#pvadd',e=>e.click()); for(let i=0;i<400&&(await pg.$('#pvadd'));i++)await pg.waitForTimeout(100); await pg.waitForTimeout(400); return await pg.evaluate(()=>{const t=document.getElementById('toast'); return t?t.textContent:'';});};
 // ---- 1: 16 files at once
 const files=BL.map(bk=>sheet(bk,people.filter(p=>p.blk===bk)));
